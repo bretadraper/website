@@ -569,9 +569,14 @@
           <h1 class="font-serif text-3xl font-semibold text-slateDeep">Daily Fitness Telemetry</h1>
           <p id="airUpdatedLabel" class="text-xs text-slateBg/80 mt-1">Last updated: Not synced yet (manual local entry)</p>
         </div>
-        <button type="button" id="openAirModalBtn" class="owner-only px-4 py-2 rounded-lg bg-slateDeep hover:bg-slateDark text-cream text-sm font-semibold transition-colors self-start sm:self-auto">
-          Update Stats
-        </button>
+        <div class="owner-only flex flex-wrap gap-2 self-start sm:self-auto">
+          <button type="button" id="syncAirBtn" class="px-4 py-2 rounded-lg bg-sage hover:opacity-90 text-cream text-sm font-semibold transition-opacity">
+            ↻ Sync Fitbit Air
+          </button>
+          <button type="button" id="openAirModalBtn" class="px-4 py-2 rounded-lg bg-slateDeep hover:bg-slateDark text-cream text-sm font-semibold transition-colors">
+            Update Stats
+          </button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -824,6 +829,12 @@
       const GOOGLE_CLIENT_ID = '735561777917-096aebgdvdv7rnr6k9f7tlgc3a0770gb.apps.googleusercontent.com';
       const OWNER_EMAIL = 'bret.a.draper@gmail.com';
       const SHEETS_SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
+      const HEALTH_SCOPES = [
+        'https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly',
+        'https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly',
+        'https://www.googleapis.com/auth/googlehealth.sleep.readonly'
+      ].join(' ');
+      const COMBINED_SCOPES = SHEETS_SCOPE + ' ' + HEALTH_SCOPES;
       const FOOD_SHEET_ID = '1QGD1bC4P8dLgtpb5-KUYwJEOAwIBCH5f8b9uUw4u8BQ';
       const FOOD_TAB = 'Week 1';
       const WORKOUT_SHEET_ID = '1bXEmQvAUPZ1RPnqHzMghx4-z7O4qGiULxEQvC6m2Ecw';
@@ -1128,6 +1139,94 @@
         );
       }
 
+      async function pullGoogleHealthAir() {
+        if (!accessToken) {
+          requestSheetsToken();
+          return;
+        }
+        try {
+          const base = 'https://health.googleapis.com/v4/users/me/dataTypes';
+          const today = new Date();
+          const yyyy = today.getFullYear();
+          const mm = String(today.getMonth() + 1).padStart(2, '0');
+          const dd = String(today.getDate()).padStart(2, '0');
+          const dateStr = yyyy + '-' + mm + '-' + dd;
+          const startIso = dateStr + 'T00:00:00Z';
+          const endIso = dateStr + 'T23:59:59Z';
+          const yesterday = new Date(today.getTime() - 86400000);
+          const yIso = yesterday.getFullYear() + '-' + String(yesterday.getMonth() + 1).padStart(2, '0') + '-' + String(yesterday.getDate()).padStart(2, '0') + 'T18:00:00Z';
+
+          const [stepsRes, floorsRes, azmRes, rhrRes, sleepRes] = await Promise.allSettled([
+            sheetsFetch(base + '/steps/dataPoints:dailyRollUp?startTime=' + encodeURIComponent(startIso) + '&endTime=' + encodeURIComponent(endIso)),
+            sheetsFetch(base + '/floors/dataPoints:dailyRollUp?startTime=' + encodeURIComponent(startIso) + '&endTime=' + encodeURIComponent(endIso)),
+            sheetsFetch(base + '/active-zone-minutes/dataPoints:dailyRollUp?startTime=' + encodeURIComponent(startIso) + '&endTime=' + encodeURIComponent(endIso)),
+            sheetsFetch(base + '/daily-resting-heart-rate/dataPoints?pageSize=5'),
+            sheetsFetch(base + '/sleep/dataPoints?startTime=' + encodeURIComponent(yIso) + '&endTime=' + encodeURIComponent(endIso) + '&pageSize=5')
+          ]);
+
+          let updatedCount = 0;
+
+          if (stepsRes.status === 'fulfilled' && stepsRes.value) {
+            const pts = stepsRes.value.dataPoints || stepsRes.value.dailyRollUpValues || [];
+            if (pts.length > 0) {
+              const v = pts[pts.length - 1];
+              const count = v.steps?.count ?? v.value?.intValue ?? v.count;
+              if (count != null) { airStats.steps = Number(count); updatedCount++; }
+            }
+          }
+
+          if (floorsRes.status === 'fulfilled' && floorsRes.value) {
+            const pts = floorsRes.value.dataPoints || floorsRes.value.dailyRollUpValues || [];
+            if (pts.length > 0) {
+              const v = pts[pts.length - 1];
+              const count = v.floors?.count ?? v.value?.intValue ?? v.count;
+              if (count != null) { airStats.floors = Number(count); updatedCount++; }
+            }
+          }
+
+          if (azmRes.status === 'fulfilled' && azmRes.value) {
+            const pts = azmRes.value.dataPoints || azmRes.value.dailyRollUpValues || [];
+            if (pts.length > 0) {
+              const v = pts[pts.length - 1];
+              const mins = v.activeZoneMinutes?.totalMinutes ?? v.value?.intValue ?? v.minutes;
+              if (mins != null) { airStats.activeZoneMinutes = Number(mins); updatedCount++; }
+            }
+          }
+
+          if (rhrRes.status === 'fulfilled' && rhrRes.value) {
+            const pts = rhrRes.value.dataPoints || [];
+            if (pts.length > 0) {
+              const latest = pts[0];
+              const bpm = latest.dailyRestingHeartRate?.beatsPerMinute ?? latest.beatsPerMinute;
+              if (bpm != null) { airStats.restingHr = Math.round(Number(bpm)); updatedCount++; }
+            }
+          }
+
+          if (sleepRes.status === 'fulfilled' && sleepRes.value) {
+            const pts = sleepRes.value.dataPoints || [];
+            if (pts.length > 0) {
+              const latest = pts[0];
+              const durSec = latest.sleep?.durationSeconds ?? (latest.sleep?.summary?.totalSleepMinutes != null ? latest.sleep.summary.totalSleepMinutes * 60 : null);
+              if (durSec != null) { airStats.sleepHours = Number((Number(durSec) / 3600).toFixed(1)); updatedCount++; }
+            }
+          }
+
+          if (updatedCount > 0) {
+            airStats.updatedAt = new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) + ' (Google Health API)';
+            airStats.notes = 'Synced live from Fitbit Air via Google Health API v4';
+            storageSet(STORAGE_KEYS.air, airStats);
+            renderAir();
+            renderHome();
+            showToast('Synced ' + updatedCount + ' Fitbit Air metrics.');
+          } else {
+            showToast('Connected to Google Health API (no new data points returned yet).');
+          }
+        } catch (err) {
+          showToast('Google Air sync note: ' + err.message, true);
+        }
+      }
+
+
       function requestSheetsToken() {
         if (!window.google || !google.accounts || !google.accounts.oauth2) {
           showToast('Google Auth library still loading. Try again in a second.', true);
@@ -1136,13 +1235,14 @@
         if (!tokenClient) {
           tokenClient = google.accounts.oauth2.initTokenClient({
             client_id: GOOGLE_CLIENT_ID,
-            scope: SHEETS_SCOPE,
+            scope: COMBINED_SCOPES,
             hint: OWNER_EMAIL,
             callback: function (resp) {
               if (resp && resp.access_token) {
                 accessToken = resp.access_token;
-                updateSheetsBadges('Sheets: Connected', true);
+                updateSheetsBadges('Sheets + Air: Connected', true);
                 pullAllSheets();
+                pullGoogleHealthAir();
               } else {
                 showToast('Sheets authorization was canceled.', true);
               }
@@ -1615,6 +1715,7 @@
 
         document.getElementById('connectSheetsBtn').addEventListener('click', requestSheetsToken);
         document.getElementById('syncSheetsBtn').addEventListener('click', pullAllSheets);
+        document.getElementById('syncAirBtn').addEventListener('click', pullGoogleHealthAir);
 
         document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
           btn.addEventListener('click', function () {
