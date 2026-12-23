@@ -900,7 +900,7 @@
         { date: '2026-12-21', exercise: 'Lat Pulldown', target: 'Lats (width)', sets: 3, reps: 12, weight: 160, volume: 5760, notes: '' },
         { date: '2026-12-21', exercise: 'Shoulder Press Machine', target: 'Front delts, triceps', sets: 3, reps: 12, weight: 100, volume: 3600, notes: '' },
         { date: '2026-12-21', exercise: 'Pec Deck Fly', target: 'Chest isolation', sets: 3, reps: 12, weight: 200, volume: 7200, notes: '' },
-        { date: '', exercise: 'Cable or Dumbbell Lateral Raise', target: 'Side delts (shoulder width)', sets: null, reps: null, weight: null, volume: null, notes: 'Target 3×12–15' },
+        { date: '2026-12-21', exercise: 'Cable or Dumbbell Lateral Raise', target: 'Side delts (shoulder width)', sets: 3, reps: 12, weight: 30, volume: 1080, notes: '2 x 15 lb dumbbells (30 lbs total)' },
         { date: '2026-12-21', exercise: 'Reverse Pec Deck (Rear Delt Fly)', target: 'Rear delts, upper back', sets: 3, reps: 12, weight: 180, volume: 6480, notes: '' },
         { date: '2026-12-21', exercise: 'Cable Machine Curls', target: 'Biceps', sets: 3, reps: 12, weight: 120, volume: 4320, notes: '' },
         { date: '2026-12-21', exercise: 'Tricep Pushdown (or Overhead Cable Extension)', target: 'Triceps', sets: 3, reps: 12, weight: 90, volume: 3240, notes: '' },
@@ -911,7 +911,7 @@
       let lowerBodyLog = [
         { date: '2026-12-18', exercise: 'Leg Press', target: 'Quads, glutes, adductors', sets: 3, reps: 12, weight: 400, rest: '2–3 min', volume: 14400, notes: '4×45 + 2×10 per side' },
         { date: '2026-12-18', exercise: 'Romanian Deadlift (RDL)', target: 'Hamstrings, glutes, lower back', sets: 3, reps: 12, weight: 180, rest: '2 min', volume: 6480, notes: '4×45 lb plates total' },
-        { date: '2026-12-18', exercise: 'Hip Thrust', target: 'Glutes, hamstrings', sets: 3, reps: 12, weight: null, rest: '90–120 sec', volume: null, notes: 'Knee-friendly replacement for lunges' },
+        { date: '2026-12-18', exercise: 'Hip Thrust', target: 'Glutes, hamstrings', sets: 3, reps: 12, weight: 180, rest: '90–120 sec', volume: 6480, notes: '4 x 45 lb plates total (2 per side); plates only (excl. bar)' },
         { date: '2026-12-18', exercise: 'Leg Curl Machine', target: 'Hamstrings', sets: 3, reps: 12, weight: 200, rest: '90 sec', volume: 7200, notes: '' },
         { date: '2026-12-18', exercise: 'Leg Extension Machine', target: 'Quads', sets: 3, reps: 12, weight: 180, rest: '60–90 sec', volume: 6480, notes: '' },
         { date: '2026-12-18', exercise: 'Hip Adduction Machine', target: 'Inner thighs', sets: 3, reps: 12, weight: 180, rest: '60 sec', volume: 6480, notes: '' },
@@ -1030,8 +1030,8 @@
 
           // 2. Pull Workout Logs
           const [upperData, lowerData, cardioData] = await Promise.all([
-            sheetsFetch('https://sheets.googleapis.com/v4/spreadsheets/' + WORKOUT_SHEET_ID + '/values/' + encodeURIComponent('Upper Body Log!A3:I100')),
-            sheetsFetch('https://sheets.googleapis.com/v4/spreadsheets/' + WORKOUT_SHEET_ID + '/values/' + encodeURIComponent('Lower Body Log!A3:I100')),
+            sheetsFetch('https://sheets.googleapis.com/v4/spreadsheets/' + WORKOUT_SHEET_ID + '/values/' + encodeURIComponent('Upper Body Log!B5:J100')),
+            sheetsFetch('https://sheets.googleapis.com/v4/spreadsheets/' + WORKOUT_SHEET_ID + '/values/' + encodeURIComponent('Lower Body Log!B5:J100')),
             sheetsFetch('https://sheets.googleapis.com/v4/spreadsheets/' + WORKOUT_SHEET_ID + '/values/' + encodeURIComponent('Cardio Log!A3:G100'))
           ]);
 
