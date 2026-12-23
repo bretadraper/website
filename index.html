@@ -133,13 +133,14 @@
             <p class="text-xs uppercase tracking-[0.2em] text-terracotta font-semibold mb-2">Personal Fitness Dashboard</p>
             <h1 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-cream">Bret Draper</h1>
             <p class="mt-2 text-sm text-creamMuted/85 max-w-xl">
-              Body recomposition &amp; strength hub — alternating Upper / Lower split, daily macro tracking, and Fitbit Air telemetry.
+              Body recomposition &amp; strength hub — alternating Upper / Lower split, live Google Sheets macro tracking, and Fitbit Air telemetry.
             </p>
           </div>
           <div class="flex flex-wrap gap-2 text-xs">
             <span class="px-3 py-1.5 rounded-full bg-slateDark border border-slateBg text-creamMuted">Height: 6'8"</span>
             <span class="px-3 py-1.5 rounded-full bg-slateDark border border-slateBg text-creamMuted">Weight: 340 lbs</span>
             <span id="homeTargetPill" class="px-3 py-1.5 rounded-full bg-terracotta/20 border border-terracotta/50 text-cream">Target: 2,800 kcal</span>
+            <span id="sheetsStatusBadge" class="px-3 py-1.5 rounded-full bg-slateDark border border-slateBg text-creamMuted">Sheets: Offline snapshot</span>
           </div>
         </div>
       </div>
@@ -212,18 +213,18 @@
             <div class="grid grid-cols-2 gap-3">
               <div class="rounded-xl bg-cream p-3.5 border border-creamMuted">
                 <p class="text-[11px] uppercase tracking-wider text-slateBg/75 font-semibold">Upper Body</p>
-                <p class="font-serif text-2xl font-bold text-slateDeep mt-1">1 Session</p>
+                <p id="homeUpperCount" class="font-serif text-2xl font-bold text-slateDeep mt-1">1 Session</p>
                 <p class="text-xs text-slateBg mt-0.5">2026-12-21 • 45,390 lbs</p>
               </div>
               <div class="rounded-xl bg-cream p-3.5 border border-creamMuted">
                 <p class="text-[11px] uppercase tracking-wider text-slateBg/75 font-semibold">Lower Body</p>
-                <p class="font-serif text-2xl font-bold text-slateDeep mt-1">1 Session</p>
+                <p id="homeLowerCount" class="font-serif text-2xl font-bold text-slateDeep mt-1">1 Session</p>
                 <p class="text-xs text-slateBg mt-0.5">2026-12-18 • 61,920 lbs</p>
               </div>
               <div class="col-span-2 rounded-xl bg-slateDeep text-cream p-4 flex items-center justify-between">
                 <div>
                   <p class="text-[11px] uppercase tracking-wider text-creamMuted/75 font-semibold">StairMaster Cardio</p>
-                  <p class="font-serif text-2xl font-bold text-cream mt-0.5">69 Floors</p>
+                  <p id="homeFloorsTotal" class="font-serif text-2xl font-bold text-cream mt-0.5">69 Floors</p>
                   <p class="text-xs text-creamMuted/80">Speed 10 • Post-Lower Body (2026-12-18)</p>
                 </div>
                 <div class="w-11 h-11 rounded-full bg-terracotta/25 border border-terracotta/50 flex items-center justify-center shrink-0">
@@ -262,12 +263,12 @@
         <button type="button" data-tab-target="macros" class="bg-white hover:border-terracotta border border-creamMuted rounded-xl p-4 text-left transition-colors card-shadow">
           <p class="text-xs uppercase tracking-wider text-terracotta font-semibold">Nutrition</p>
           <p class="font-serif text-lg font-semibold text-slateDeep mt-1">Log &amp; Review Macros</p>
-          <p class="text-xs text-slateBg/80 mt-1">Daily ring, UPC lookup, CSV export &amp; food history.</p>
+          <p class="text-xs text-slateBg/80 mt-1">Two-way Google Sheets sync, UPC lookup &amp; CSV export.</p>
         </button>
         <button type="button" data-tab-target="workouts" class="bg-white hover:border-terracotta border border-creamMuted rounded-xl p-4 text-left transition-colors card-shadow">
           <p class="text-xs uppercase tracking-wider text-sage font-semibold">Strength &amp; Cardio</p>
           <p class="font-serif text-lg font-semibold text-slateDeep mt-1">Upper / Lower Split</p>
-          <p class="text-xs text-slateBg/80 mt-1">Lifting logs, rolling schedule &amp; StairMaster history.</p>
+          <p class="text-xs text-slateBg/80 mt-1">Live lifting logs, rolling schedule &amp; StairMaster history.</p>
         </button>
         <button type="button" data-tab-target="air" class="bg-white hover:border-terracotta border border-creamMuted rounded-xl p-4 text-left transition-colors card-shadow">
           <p class="text-xs uppercase tracking-wider text-slateBg font-semibold">Wearable</p>
@@ -282,9 +283,10 @@
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 class="font-serif text-3xl font-semibold text-slateDeep">Macro Tracker</h1>
-          <p class="text-sm text-slateBg/80 mt-0.5">Seeded from Food, Calorie &amp; Macro Tracker • Edits saved locally</p>
+          <p id="macroSubtitle" class="text-sm text-slateBg/80 mt-0.5">Synced with Food, Calorie &amp; Macro Tracker • Sign in to enable live two-way sync</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="syncSheetsBtn" class="owner-only px-3 py-2 rounded-lg bg-sage text-cream hover:opacity-90 text-xs font-semibold transition-opacity">↻ Sync Sheets</button>
           <button type="button" id="prevDayBtn" class="px-3 py-2 rounded-lg bg-white border border-creamMuted hover:border-slateBg text-sm font-medium text-slateDeep transition-colors">← Prev Day</button>
           <input type="date" id="datePicker" class="px-3 py-2 rounded-lg bg-white border border-creamMuted text-sm font-medium text-slateDeep focus:outline-none focus:border-terracotta">
           <button type="button" id="nextDayBtn" class="px-3 py-2 rounded-lg bg-white border border-creamMuted hover:border-slateBg text-sm font-medium text-slateDeep transition-colors">Next Day →</button>
@@ -372,7 +374,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="font-serif text-xl font-semibold text-slateDeep">Quick Add Food</h2>
-            <p class="text-xs text-slateBg/80">Adds an entry to <span id="addFoodDateLabel" class="font-semibold">2026-12-23</span></p>
+            <p class="text-xs text-slateBg/80">Adds directly to <span id="addFoodDateLabel" class="font-semibold">2026-12-23</span> and syncs to your Google Sheet when connected</p>
           </div>
           <form id="upcForm" class="flex items-center gap-2 w-full sm:w-auto">
             <input type="text" id="upcInput" inputmode="numeric" placeholder="UPC / Barcode (e.g. 041190072927)" class="flex-1 sm:w-60 px-3 py-1.5 rounded-lg border border-creamMuted text-sm focus:outline-none focus:border-terracotta">
@@ -432,7 +434,7 @@
             <p id="foodLogCount" class="text-xs text-slateBg/80 mt-0.5">0 items logged</p>
           </div>
           <button type="button" id="resetSheetDataBtn" class="owner-only px-3 py-1.5 rounded-lg bg-cream hover:bg-creamMuted border border-creamMuted text-xs font-semibold text-terracottaDark transition-colors">
-            Reset to Default Sheet Data
+            Reset Local Cache
           </button>
         </div>
         <div id="foodLogList" class="divide-y divide-creamMuted"></div>
@@ -473,7 +475,7 @@
         </div>
         <div class="bg-slateDeep text-cream rounded-xl p-4 card-shadow">
           <p class="text-[11px] uppercase tracking-wider text-creamMuted/75 font-semibold">Total StairMaster</p>
-          <p class="font-serif text-3xl font-bold text-terracotta mt-1">69</p>
+          <p id="kpiFloorsVal" class="font-serif text-3xl font-bold text-terracotta mt-1">69</p>
           <p class="text-xs text-creamMuted/80 mt-0.5">Floors climbed</p>
         </div>
       </div>
@@ -487,14 +489,15 @@
         <div class="p-5 border-b border-creamMuted flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="font-serif text-xl font-semibold text-slateDeep">Upper Body Log</h2>
-            <p class="text-xs text-slateBg/80 mt-0.5">Session Date: 2026-12-21 • Total Volume: 45,390 lbs</p>
+            <p class="text-xs text-slateBg/80 mt-0.5">Synced from Workout Progress Tracker • Upper Body Log tab</p>
           </div>
-          <span class="px-2.5 py-1 rounded-full bg-terracotta/15 text-terracottaDark text-xs font-semibold">10 Completed / 1 Pending</span>
+          <span class="px-2.5 py-1 rounded-full bg-terracotta/15 text-terracottaDark text-xs font-semibold">Live Sheet View</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="bg-cream text-slateBg text-xs uppercase tracking-wider">
               <tr>
+                <th class="px-4 py-3 font-semibold">Date</th>
                 <th class="px-4 py-3 font-semibold">Exercise</th>
                 <th class="px-4 py-3 font-semibold">Target Muscle</th>
                 <th class="px-4 py-3 font-semibold text-center">Sets × Reps</th>
@@ -512,14 +515,15 @@
         <div class="p-5 border-b border-creamMuted flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="font-serif text-xl font-semibold text-slateDeep">Lower Body Log</h2>
-            <p class="text-xs text-slateBg/80 mt-0.5">Session Date: 2026-12-18 • Total Volume: 61,920 lbs</p>
+            <p class="text-xs text-slateBg/80 mt-0.5">Synced from Workout Progress Tracker • Lower Body Log tab</p>
           </div>
-          <span class="px-2.5 py-1 rounded-full bg-sage/20 text-slateDeep text-xs font-semibold">8 Exercises Logged</span>
+          <span class="px-2.5 py-1 rounded-full bg-sage/20 text-slateDeep text-xs font-semibold">Live Sheet View</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="bg-cream text-slateBg text-xs uppercase tracking-wider">
               <tr>
+                <th class="px-4 py-3 font-semibold">Date</th>
                 <th class="px-4 py-3 font-semibold">Exercise</th>
                 <th class="px-4 py-3 font-semibold">Target Muscle</th>
                 <th class="px-4 py-3 font-semibold text-center">Sets × Reps</th>
@@ -631,7 +635,7 @@
             <p class="text-xs uppercase tracking-wider text-creamMuted/75 font-semibold">Device Note</p>
             <p class="font-serif text-xl font-semibold text-cream mt-2">Google Fitbit Air</p>
             <p class="text-xs text-creamMuted/80 mt-2 leading-relaxed">
-              This static GitHub Pages dashboard stores telemetry in your browser's local storage. Sign in with your owner Google account to update daily stats manually from the Google Health app.
+              This dashboard reads/writes your food &amp; workout sheets via Google Sheets API v4 when signed in. Fitbit Air telemetry is saved locally in your browser.
             </p>
           </div>
           <p id="airNotesVal" class="text-xs text-terracotta mt-4 font-medium"></p>
@@ -643,7 +647,7 @@
   <footer class="border-t border-creamMuted bg-cream py-5 mt-8">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slateBg/80">
       <span>&copy; 2026 Bret Draper &bull; <strong class="text-slateDeep">bretdraper.me</strong></span>
-      <span>Static Fitness &amp; Macro Hub &bull; Read-only for visitors until unlocked</span>
+      <span>Live Google Sheets Hub &bull; Read-only for visitors until owner signs in</span>
     </div>
   </footer>
 
@@ -659,7 +663,7 @@
 
       <div id="ownerLockedView" class="space-y-4">
         <p class="text-sm text-slateBg">
-          Editing is locked by default so visitors see a clean read-only dashboard. Sign in with the authorized owner Google account to log meals, edit macro targets, or update Fitbit Air stats.
+          Editing is locked by default so visitors see a clean read-only dashboard. Sign in with the authorized owner Google account to unlock editing and enable two-way Google Sheets sync.
         </p>
         <div class="flex justify-center py-2">
           <div id="googleSignInBtn"></div>
@@ -667,7 +671,7 @@
         <p id="authError" class="text-xs text-red-600 text-center hidden"></p>
       </div>
 
-      <div id="ownerUnlockedView" class="hidden space-y-5">
+      <div id="ownerUnlockedView" class="hidden space-y-4">
         <div class="p-3.5 rounded-xl bg-sage/15 border border-sage/30 flex items-center justify-between">
           <div>
             <span class="block text-sm font-semibold text-slateDeep">Owner Mode Active</span>
@@ -676,7 +680,18 @@
           <span class="px-2.5 py-0.5 rounded-full bg-sage text-cream text-[11px] font-semibold">Unlocked</span>
         </div>
 
-        <div class="border-t border-creamMuted pt-4">
+        <div class="p-3.5 rounded-xl bg-cream border border-creamMuted space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slateDeep">Google Sheets Two-Way Sync</span>
+            <span id="modalSheetsStatus" class="text-[11px] font-semibold text-terracottaDark">Not connected</span>
+          </div>
+          <p class="text-xs text-slateBg/85">Authorize read/write access so meals you add or delete update your spreadsheets in real time.</p>
+          <button type="button" id="connectSheetsBtn" class="w-full py-2 rounded-lg bg-slateDeep hover:bg-slateDark text-cream text-xs font-semibold transition-colors">
+            Connect &amp; Sync Google Sheets
+          </button>
+        </div>
+
+        <div class="border-t border-creamMuted pt-3">
           <button type="button" id="lockNowBtn" class="w-full py-2.5 rounded-lg bg-cream hover:bg-creamMuted text-slateDeep text-sm font-semibold border border-creamMuted transition-colors">
             Sign Out &amp; Lock Editing
           </button>
@@ -778,13 +793,13 @@
   <!-- ==================== RESET CONFIRM MODAL ==================== -->
   <div id="resetConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetConfirmTitle">
     <div class="bg-white rounded-2xl w-full max-w-sm p-6 border border-creamMuted shadow-xl space-y-4">
-      <h2 id="resetConfirmTitle" class="font-serif text-xl font-semibold text-slateDeep">Reset to Default Sheet Data?</h2>
+      <h2 id="resetConfirmTitle" class="font-serif text-xl font-semibold text-slateDeep">Reset Local Cache?</h2>
       <p class="text-sm text-slateBg">
-        This will restore the seeded food logs from your Google Sheet (Dec 21–23, 2026) and clear any local additions or edits you made in this browser.
+        This resets only the browser's cached snapshot back to the defaults (it does not delete anything from your Google Sheets).
       </p>
       <div class="flex justify-end gap-2">
         <button type="button" data-close-modal="resetConfirmModal" class="px-4 py-2 rounded-lg bg-cream text-slateDeep text-sm font-medium">Cancel</button>
-        <button type="button" id="confirmResetBtn" class="px-4 py-2 rounded-lg bg-terracotta hover:bg-terracottaDark text-cream text-sm font-semibold">Reset Data</button>
+        <button type="button" id="confirmResetBtn" class="px-4 py-2 rounded-lg bg-terracotta hover:bg-terracottaDark text-cream text-sm font-semibold">Reset Cache</button>
       </div>
     </div>
   </div>
@@ -808,6 +823,10 @@
       const DEFAULT_TODAY = '2026-12-23';
       const GOOGLE_CLIENT_ID = '735561777917-096aebgdvdv7rnr6k9f7tlgc3a0770gb.apps.googleusercontent.com';
       const OWNER_EMAIL = 'bret.a.draper@gmail.com';
+      const SHEETS_SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
+      const FOOD_SHEET_ID = '1QGD1bC4P8dLgtpb5-KUYwJEOAwIBCH5f8b9uUw4u8BQ';
+      const FOOD_TAB = 'Week 1';
+      const WORKOUT_SHEET_ID = '1bXEmQvAUPZ1RPnqHzMghx4-z7O4qGiULxEQvC6m2Ecw';
 
       const DEFAULT_TARGETS = {
         calories: 2800,
@@ -830,28 +849,33 @@
 
       const DEFAULT_LOGS = {
         '2026-12-21': [
-          { id: 'seed-21-1', meal: 'Dinner', name: 'Homemade Chicken Noodle Soup', servings: 4, cal: 620, p: 60, c: 64, f: 16, notes: '4 cups (~155 cal, 15g P, 16g C, 4g F per cup): rotisserie chicken, egg noodles, chicken broth, carrots, corn' },
-          { id: 'seed-21-2', meal: 'Snack', name: 'Pure Protein Chocolate on Chocolate Bar', servings: 2, cal: 360, p: 42, c: 34, f: 9, notes: '2 bars (180 cal, 21g P, 17g C, 4.5g F each)' },
-          { id: 'seed-21-3', meal: 'Snack', name: 'Protein Shake', servings: 1, cal: 523, p: 41, c: 50, f: 18.5, notes: '1 scoop ON Gold Standard Vanilla + 1 cup frozen mixed berries est. + 3 tbsp chia seeds + 10 oz 2% milk est.' },
-          { id: 'seed-21-4', meal: 'Snack', name: 'Dark Chocolate (70% cacao)', servings: 4, cal: 680, p: 8.8, c: 52, f: 48.4, notes: '2 squares (2 oz each = 4 oz total; ~170 cal, 2.2g P, 13g C, 12.1g F per oz)' },
-          { id: 'seed-21-5', meal: 'Dinner', name: 'Caesar Salad with Rotisserie Chicken Breast', servings: 2, cal: 368, p: 31, c: 9, f: 22.8, notes: '2 cups est.: romaine, ~3 oz rotisserie chicken breast, 2 tbsp Caesar dressing, 1 tbsp parmesan, croutons' },
-          { id: 'seed-21-6', meal: 'Snack', name: 'Dark Chocolate Wafers (Aldi)', servings: 2, cal: 150, p: 2, c: 16, f: 9, notes: '2 wafers (est. based on Aldi Dark Chocolate Wafer Rolls 28g serving)' },
-          { id: 'seed-21-7', meal: 'Snack', name: 'Pink Lady Apple', servings: 1, cal: 95, p: 0.5, c: 25, f: 0.3, notes: '1 medium Pink Lady apple (~4g fiber)' },
-          { id: 'seed-21-8', meal: 'Snack', name: 'Isopure Clear Protein', servings: 1, cal: 90, p: 20, c: 2, f: 0, notes: '1 scoop / 25g (90 cal, 20g P, 2g C, 1g sugar, 0g F, 15mg sodium)' },
-          { id: 'seed-21-9', meal: 'Snack', name: 'BodyArmor Flash IV Packet', servings: 1, cal: 10, p: 0, c: 1, f: 0, notes: '1 packet / 7g (500mg sodium, 700mg potassium)' }
+          { id: 'seed-21-1', meal: 'Dinner', name: 'Homemade Chicken Noodle Soup', servings: 4, cal: 620, p: 60, c: 64, f: 16, notes: '4 cups (~155 cal, 15g P, 16g C, 4g F per cup)' },
+          { id: 'seed-21-2', meal: 'Snack', name: 'Pure Protein Chocolate on Chocolate Bar', servings: 2, cal: 360, p: 42, c: 34, f: 9, notes: '2 bars' },
+          { id: 'seed-21-3', meal: 'Snack', name: 'Protein Shake', servings: 1, cal: 523, p: 41, c: 50, f: 18.5, notes: 'ON Gold Standard Vanilla + berries + chia + 2% milk' },
+          { id: 'seed-21-4', meal: 'Snack', name: 'Dark Chocolate (70% cacao)', servings: 4, cal: 680, p: 8.8, c: 52, f: 48.4, notes: '2 squares (4 oz total)' },
+          { id: 'seed-21-5', meal: 'Dinner', name: 'Caesar Salad with Rotisserie Chicken Breast', servings: 2, cal: 368, p: 31, c: 9, f: 22.8, notes: '2 cups est.' },
+          { id: 'seed-21-6', meal: 'Snack', name: 'Dark Chocolate Wafers (Aldi)', servings: 2, cal: 150, p: 2, c: 16, f: 9, notes: '2 wafers' },
+          { id: 'seed-21-7', meal: 'Snack', name: 'Pink Lady Apple', servings: 1, cal: 95, p: 0.5, c: 25, f: 0.3, notes: '1 medium' },
+          { id: 'seed-21-8', meal: 'Snack', name: 'Isopure Clear Protein', servings: 1, cal: 90, p: 20, c: 2, f: 0, notes: '1 scoop / 25g' },
+          { id: 'seed-21-9', meal: 'Snack', name: 'BodyArmor Flash IV Packet', servings: 1, cal: 10, p: 0, c: 1, f: 0, notes: '1 packet / 7g' }
         ],
         '2026-12-22': [
-          { id: 'seed-22-1', meal: 'Breakfast', name: 'Bimbo Bread', servings: 2, cal: 300, p: 10, c: 56, f: 4, notes: '4 slices (114g; 2 servings) from label: 4g fiber, 6g sugar, 580mg sodium' },
-          { id: 'seed-22-2', meal: 'Breakfast', name: "Member's Mark Pepper Jack Cheese", servings: 4, cal: 320, p: 20, c: 0, f: 28, notes: '4 slices (88g; 4 servings) from label: 16g sat fat, 600mg sodium' },
-          { id: 'seed-22-3', meal: 'Snack', name: 'Moser Roth Dark Chocolate Bar', servings: 1, cal: 150, p: 2, c: 11, f: 10, notes: '1 bar (25g) from label: 3g fiber, 7g sugar' },
-          { id: 'seed-22-4', meal: 'Snack', name: 'Barebells Protein Bar - Chocolate Dough', servings: 1, cal: 190, p: 20, c: 20, f: 7, notes: '1 bar (55g) from label: 200 cal on panel, logged at 190 kcal; 3g fiber, 1g sugar, 6g sugar alcohols' },
-          { id: 'seed-22-5', meal: 'Snack', name: 'Pink Lady Apple', servings: 1, cal: 95, p: 0.5, c: 25, f: 0.3, notes: '1 medium Pink Lady apple (~4g fiber)' }
+          { id: 'seed-22-1', meal: 'Breakfast', name: 'Bimbo Bread', servings: 2, cal: 300, p: 10, c: 56, f: 4, notes: '4 slices' },
+          { id: 'seed-22-2', meal: 'Breakfast', name: "Member's Mark Pepper Jack Cheese", servings: 4, cal: 320, p: 20, c: 0, f: 28, notes: '4 slices' },
+          { id: 'seed-22-3', meal: 'Snack', name: 'Moser Roth Dark Chocolate Bar', servings: 1, cal: 150, p: 2, c: 11, f: 10, notes: '1 bar (25g)' },
+          { id: 'seed-22-4', meal: 'Snack', name: 'Barebells Protein Bar - Chocolate Dough', servings: 1, cal: 190, p: 20, c: 20, f: 7, notes: '1 bar (55g)' },
+          { id: 'seed-22-5', meal: 'Snack', name: 'Pink Lady Apple', servings: 1, cal: 95, p: 0.5, c: 25, f: 0.3, notes: '1 medium' },
+          { id: 'seed-22-6', meal: 'Snack', name: 'Aldi Spicy Smoked Gouda', servings: 4, cal: 400, p: 24, c: 4, f: 32, notes: '4 oz' },
+          { id: 'seed-22-7', meal: 'Snack', name: 'Aldi Raisin Bran Crunch Cereal (dry)', servings: 1.5, cal: 330, p: 6, c: 75, f: 1.5, notes: '1.5 cups dry' },
+          { id: 'seed-22-8', meal: 'Snack', name: '2% Milk', servings: 0.5, cal: 61, p: 4, c: 6, f: 2.4, notes: '4 oz (0.5 cup)' },
+          { id: 'seed-22-9', meal: 'Dinner', name: 'Cooked White Rice', servings: 0.75, cal: 150, p: 3, c: 33, f: 0.3, notes: '~3/4 cup cooked' },
+          { id: 'seed-22-10', meal: 'Dinner', name: 'Chicken Yellow Curry (with new potatoes & carrots)', servings: 0.625, cal: 200, p: 14, c: 14, f: 10, notes: '~1/2 to 3/4 cup' }
         ],
         '2026-12-23': [
-          { id: 'seed-23-1', meal: 'Breakfast', name: 'Fried Eggs', servings: 4, cal: 360, p: 25.2, c: 1.6, f: 28, notes: '4 whole fried eggs (~90 cal, 6.3g P, 0.4g C, 7g F each)' },
-          { id: 'seed-23-2', meal: 'Lunch', name: 'Cooked Basmati Rice', servings: 0.5, cal: 103, p: 2.2, c: 22.5, f: 0.2, notes: '0.5 cup cooked basmati white rice (~205 cal, 4.3g P, 45g C, 0.4g F per cup)' },
-          { id: 'seed-23-3', meal: 'Dinner', name: 'Spam Classic', servings: 3, cal: 540, p: 21, c: 3, f: 48, notes: '3 servings (6 oz / half a 12 oz can) Spam Classic (~180 cal, 7g P, 1g C, 16g F per 2 oz serving)' },
-          { id: 'seed-23-4', meal: 'Dinner', name: 'Teriyaki Sauce', servings: 3, cal: 48, p: 3.3, c: 8.4, f: 0, notes: '3 tbsp teriyaki sauce (~16 cal, 1.1g P, 2.8g C, 0g F per tbsp)' }
+          { id: 'seed-23-1', meal: 'Breakfast', name: 'Fried Eggs', servings: 4, cal: 360, p: 25.2, c: 1.6, f: 28, notes: '4 whole fried eggs' },
+          { id: 'seed-23-2', meal: 'Lunch', name: 'Cooked Basmati Rice', servings: 0.5, cal: 103, p: 2.2, c: 22.5, f: 0.2, notes: '0.5 cup cooked' },
+          { id: 'seed-23-3', meal: 'Dinner', name: 'Spam Classic', servings: 3, cal: 540, p: 21, c: 3, f: 48, notes: '3 servings (6 oz)' },
+          { id: 'seed-23-4', meal: 'Dinner', name: 'Teriyaki Sauce', servings: 3, cal: 48, p: 3.3, c: 8.4, f: 0, notes: '3 tbsp' }
         ]
       };
 
@@ -870,32 +894,32 @@
         { date: '2026-12-29', day: 'Tue', workout: 'Off' }
       ];
 
-      const UPPER_BODY_LOG = [
-        { exercise: 'Chest Press Machine (or Smith Machine Incline Press)', target: 'Overall/upper chest, front delts', sets: 3, reps: 12, weight: 110, volume: 3960, notes: '' },
-        { exercise: 'Seated Cable Row (or Chest-Supported Row Machine)', target: 'Mid-back, rhomboids, mid-traps', sets: 3, reps: 12, weight: 130, volume: 4680, notes: '' },
-        { exercise: 'Lat Pulldown', target: 'Lats (width)', sets: 3, reps: 12, weight: 160, volume: 5760, notes: '' },
-        { exercise: 'Shoulder Press Machine', target: 'Front delts, triceps', sets: 3, reps: 12, weight: 100, volume: 3600, notes: '' },
-        { exercise: 'Pec Deck Fly', target: 'Chest isolation', sets: 3, reps: 12, weight: 200, volume: 7200, notes: '' },
-        { exercise: 'Cable or Dumbbell Lateral Raise', target: 'Side delts (shoulder width)', sets: null, reps: null, weight: null, volume: null, notes: 'Target 3×12–15' },
-        { exercise: 'Reverse Pec Deck (Rear Delt Fly)', target: 'Rear delts, upper back', sets: 3, reps: 12, weight: 180, volume: 6480, notes: '' },
-        { exercise: 'Cable Machine Curls', target: 'Biceps', sets: 3, reps: 12, weight: 120, volume: 4320, notes: '' },
-        { exercise: 'Tricep Pushdown (or Overhead Cable Extension)', target: 'Triceps', sets: 3, reps: 12, weight: 90, volume: 3240, notes: '' },
-        { exercise: "Farmer's Walk (2×75 lb Dumbbells)", target: 'Grip, forearms, traps, core, conditioning', sets: 1, reps: 1, weight: 150, volume: 150, notes: 'Quarter mile (0.25 mi / 440 yd) loaded carry with 2×75 lb dumbbells' },
-        { exercise: "Dumbbell Shrugs (with Farmer's Walk)", target: 'Upper traps', sets: 1, reps: 40, weight: 150, volume: 6000, notes: "Performed during quarter-mile farmer's walk with 2×75 lb dumbbells" }
+      let upperBodyLog = [
+        { date: '2026-12-21', exercise: 'Chest Press Machine (or Smith Machine Incline Press)', target: 'Overall/upper chest, front delts', sets: 3, reps: 12, weight: 110, volume: 3960, notes: '' },
+        { date: '2026-12-21', exercise: 'Seated Cable Row (or Chest-Supported Row Machine)', target: 'Mid-back, rhomboids, mid-traps', sets: 3, reps: 12, weight: 130, volume: 4680, notes: '' },
+        { date: '2026-12-21', exercise: 'Lat Pulldown', target: 'Lats (width)', sets: 3, reps: 12, weight: 160, volume: 5760, notes: '' },
+        { date: '2026-12-21', exercise: 'Shoulder Press Machine', target: 'Front delts, triceps', sets: 3, reps: 12, weight: 100, volume: 3600, notes: '' },
+        { date: '2026-12-21', exercise: 'Pec Deck Fly', target: 'Chest isolation', sets: 3, reps: 12, weight: 200, volume: 7200, notes: '' },
+        { date: '', exercise: 'Cable or Dumbbell Lateral Raise', target: 'Side delts (shoulder width)', sets: null, reps: null, weight: null, volume: null, notes: 'Target 3×12–15' },
+        { date: '2026-12-21', exercise: 'Reverse Pec Deck (Rear Delt Fly)', target: 'Rear delts, upper back', sets: 3, reps: 12, weight: 180, volume: 6480, notes: '' },
+        { date: '2026-12-21', exercise: 'Cable Machine Curls', target: 'Biceps', sets: 3, reps: 12, weight: 120, volume: 4320, notes: '' },
+        { date: '2026-12-21', exercise: 'Tricep Pushdown (or Overhead Cable Extension)', target: 'Triceps', sets: 3, reps: 12, weight: 90, volume: 3240, notes: '' },
+        { date: '2026-12-21', exercise: "Farmer's Walk (2×75 lb Dumbbells)", target: 'Grip, forearms, traps, core, conditioning', sets: 1, reps: 1, weight: 150, volume: 150, notes: 'Quarter mile (0.25 mi / 440 yd) loaded carry' },
+        { date: '2026-12-21', exercise: "Dumbbell Shrugs (with Farmer's Walk)", target: 'Upper traps', sets: 1, reps: 40, weight: 150, volume: 6000, notes: "Performed during farmer's walk" }
       ];
 
-      const LOWER_BODY_LOG = [
-        { exercise: 'Leg Press', target: 'Quads, glutes, adductors', sets: 3, reps: 12, weight: 400, rest: '2–3 min', volume: 14400, notes: 'Target 10–12 reps; 400 lbs plates = 4×45 + 2×10 per side' },
-        { exercise: 'Romanian Deadlift (RDL) (Smith Machine or Dumbbell)', target: 'Hamstrings (stretched), glutes, lower back', sets: 3, reps: 12, weight: 180, rest: '2 min', volume: 6480, notes: '4×45 lb plates total (2 per side); plates only (excl. bar)' },
-        { exercise: 'Hip Thrust (Smith Machine or Machine)', target: 'Glutes, hamstrings', sets: 3, reps: 12, weight: null, rest: '90–120 sec', volume: null, notes: 'Session completed; knee-friendly replacement for lunges' },
-        { exercise: 'Leg Curl Machine (Seated or Lying)', target: 'Hamstrings (knee flexion)', sets: 3, reps: 12, weight: 200, rest: '90 sec', volume: 7200, notes: 'Session completed; target 10–12 reps' },
-        { exercise: 'Leg Extension Machine', target: 'Quads (isolation)', sets: 3, reps: 12, weight: 180, rest: '60–90 sec', volume: 6480, notes: 'Target 12–15 reps; pause briefly at top' },
-        { exercise: 'Hip Adduction Machine', target: 'Inner thighs (adductors)', sets: 3, reps: 12, weight: 180, rest: '60 sec', volume: 6480, notes: 'Target 12–15 reps; superset with Hip Abduction' },
-        { exercise: 'Hip Abduction Machine', target: 'Outer glutes (glute medius)', sets: 3, reps: 12, weight: 180, rest: '60 sec', volume: 6480, notes: 'Target 12–15 reps; superset with Hip Adduction' },
-        { exercise: 'Calf Extension / Calf Press', target: 'Calves', sets: 3, reps: 12, weight: 400, rest: '60 sec', volume: 14400, notes: 'Target 3–4×12–15 reps; pause 1–2s at bottom stretch' }
+      let lowerBodyLog = [
+        { date: '2026-12-18', exercise: 'Leg Press', target: 'Quads, glutes, adductors', sets: 3, reps: 12, weight: 400, rest: '2–3 min', volume: 14400, notes: '4×45 + 2×10 per side' },
+        { date: '2026-12-18', exercise: 'Romanian Deadlift (RDL)', target: 'Hamstrings, glutes, lower back', sets: 3, reps: 12, weight: 180, rest: '2 min', volume: 6480, notes: '4×45 lb plates total' },
+        { date: '2026-12-18', exercise: 'Hip Thrust', target: 'Glutes, hamstrings', sets: 3, reps: 12, weight: null, rest: '90–120 sec', volume: null, notes: 'Knee-friendly replacement for lunges' },
+        { date: '2026-12-18', exercise: 'Leg Curl Machine', target: 'Hamstrings', sets: 3, reps: 12, weight: 200, rest: '90 sec', volume: 7200, notes: '' },
+        { date: '2026-12-18', exercise: 'Leg Extension Machine', target: 'Quads', sets: 3, reps: 12, weight: 180, rest: '60–90 sec', volume: 6480, notes: '' },
+        { date: '2026-12-18', exercise: 'Hip Adduction Machine', target: 'Inner thighs', sets: 3, reps: 12, weight: 180, rest: '60 sec', volume: 6480, notes: '' },
+        { date: '2026-12-18', exercise: 'Hip Abduction Machine', target: 'Outer glutes', sets: 3, reps: 12, weight: 180, rest: '60 sec', volume: 6480, notes: '' },
+        { date: '2026-12-18', exercise: 'Calf Extension / Calf Press', target: 'Calves', sets: 3, reps: 12, weight: 400, rest: '60 sec', volume: 14400, notes: '' }
       ];
 
-      const CARDIO_LOG = [
+      let cardioLog = [
         { date: '2026-12-18', dayType: 'Lower', machine: 'StairMaster', floors: 69, speed: 10, notes: 'Completed after leg day workout' }
       ];
 
@@ -915,6 +939,217 @@
         } catch (err) {
           return false;
         }
+      }
+
+      let isOwnerUnlocked = false;
+      let accessToken = null;
+      let tokenClient = null;
+      let currentDate = DEFAULT_TODAY;
+      let foodLogs = storageGet(STORAGE_KEYS.logs, null) || JSON.parse(JSON.stringify(DEFAULT_LOGS));
+      let macroTargets = Object.assign({}, DEFAULT_TARGETS, storageGet(STORAGE_KEYS.targets, {}));
+      let airStats = Object.assign({}, DEFAULT_AIR_STATS, storageGet(STORAGE_KEYS.air, {}));
+      let toastTimer = null;
+
+      function updateSheetsBadges(text, connected) {
+        const badge = document.getElementById('sheetsStatusBadge');
+        const modalBadge = document.getElementById('modalSheetsStatus');
+        const sub = document.getElementById('macroSubtitle');
+        if (badge) {
+          badge.textContent = text;
+          badge.className = connected
+            ? 'px-3 py-1.5 rounded-full bg-sage/25 border border-sage text-cream'
+            : 'px-3 py-1.5 rounded-full bg-slateDark border border-slateBg text-creamMuted';
+        }
+        if (modalBadge) {
+          modalBadge.textContent = connected ? 'Connected (Live)' : 'Not connected';
+          modalBadge.className = connected
+            ? 'text-[11px] font-semibold text-sage'
+            : 'text-[11px] font-semibold text-terracottaDark';
+        }
+        if (sub) {
+          sub.textContent = connected
+            ? 'Live two-way sync active with Food, Calorie & Macro Tracker'
+            : 'Synced with Food, Calorie & Macro Tracker • Connect Sheets in Owner Access for live sync';
+        }
+      }
+
+      // Google Sheets API v4 helpers
+      async function sheetsFetch(url, options) {
+        if (!accessToken) throw new Error('Not connected to Google Sheets.');
+        const headers = Object.assign({}, (options && options.headers) || {}, {
+          Authorization: 'Bearer ' + accessToken
+        });
+        const resp = await fetch(url, Object.assign({}, options, { headers }));
+        if (!resp.ok) {
+          const errText = await resp.text();
+          throw new Error('Sheets API ' + resp.status + ': ' + errText);
+        }
+        return resp.json();
+      }
+
+      function dayNameFromDate(dateStr) {
+        const parts = dateStr.split('-').map(Number);
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        return dt.toLocaleDateString('en-US', { weekday: 'long' });
+      }
+
+      async function pullAllSheets() {
+        if (!accessToken) {
+          requestSheetsToken();
+          return;
+        }
+        try {
+          showToast('Syncing with Google Sheets...');
+          // 1. Pull Food Log (Week 1)
+          const foodRange = encodeURIComponent(FOOD_TAB + '!A1:J300');
+          const foodData = await sheetsFetch('https://sheets.googleapis.com/v4/spreadsheets/' + FOOD_SHEET_ID + '/values/' + foodRange);
+          const rows = (foodData && foodData.values) || [];
+          const newLogs = {};
+          for (let i = 1; i < rows.length; i++) {
+            const r = rows[i] || [];
+            const dateVal = String(r[0] || '').trim();
+            const mealVal = String(r[2] || '').trim();
+            const nameVal = String(r[3] || '').trim();
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dateVal) || !nameVal) continue;
+            if (!Array.isArray(newLogs[dateVal])) newLogs[dateVal] = [];
+            newLogs[dateVal].push({
+              id: 'sheet-row-' + (i + 1),
+              sheetRow: i + 1,
+              meal: mealVal || 'Snack',
+              name: nameVal,
+              servings: Number(r[4]) || 1,
+              cal: Number(r[5]) || 0,
+              p: Number(r[6]) || 0,
+              c: Number(r[7]) || 0,
+              f: Number(r[8]) || 0,
+              notes: String(r[9] || '').trim()
+            });
+          }
+          foodLogs = newLogs;
+          storageSet(STORAGE_KEYS.logs, foodLogs);
+
+          // 2. Pull Workout Logs
+          const [upperData, lowerData, cardioData] = await Promise.all([
+            sheetsFetch('https://sheets.googleapis.com/v4/spreadsheets/' + WORKOUT_SHEET_ID + '/values/' + encodeURIComponent('Upper Body Log!A3:I100')),
+            sheetsFetch('https://sheets.googleapis.com/v4/spreadsheets/' + WORKOUT_SHEET_ID + '/values/' + encodeURIComponent('Lower Body Log!A3:I100')),
+            sheetsFetch('https://sheets.googleapis.com/v4/spreadsheets/' + WORKOUT_SHEET_ID + '/values/' + encodeURIComponent('Cardio Log!A3:G100'))
+          ]);
+
+          if (upperData && Array.isArray(upperData.values)) {
+            const parsed = upperData.values.filter(function (r) { return r && r[1]; }).map(function (r) {
+              return {
+                date: r[0] || '',
+                exercise: r[1] || '',
+                target: r[2] || '',
+                sets: r[3] !== '' && r[3] != null ? Number(r[3]) : null,
+                reps: r[4] !== '' && r[4] != null ? Number(r[4]) : null,
+                weight: r[5] !== '' && r[5] != null ? Number(r[5]) : null,
+                volume: r[7] !== '' && r[7] != null ? Number(String(r[7]).replace(/,/g, '')) : null,
+                notes: r[8] || ''
+              };
+            });
+            if (parsed.length > 0) upperBodyLog = parsed;
+          }
+
+          if (lowerData && Array.isArray(lowerData.values)) {
+            const parsed = lowerData.values.filter(function (r) { return r && r[1]; }).map(function (r) {
+              return {
+                date: r[0] || '',
+                exercise: r[1] || '',
+                target: r[2] || '',
+                sets: r[3] !== '' && r[3] != null ? Number(r[3]) : null,
+                reps: r[4] !== '' && r[4] != null ? Number(r[4]) : null,
+                weight: r[5] !== '' && r[5] != null ? Number(r[5]) : null,
+                rest: r[6] || '',
+                volume: r[7] !== '' && r[7] != null ? Number(String(r[7]).replace(/,/g, '')) : null,
+                notes: r[8] || ''
+              };
+            });
+            if (parsed.length > 0) lowerBodyLog = parsed;
+          }
+
+          if (cardioData && Array.isArray(cardioData.values)) {
+            const parsed = cardioData.values.filter(function (r) { return r && r[2]; }).map(function (r) {
+              return {
+                date: r[0] || '',
+                dayType: r[1] || '',
+                machine: r[2] || '',
+                floors: Number(r[3]) || 0,
+                speed: r[4] || '',
+                notes: r[6] || r[5] || ''
+              };
+            });
+            if (parsed.length > 0) cardioLog = parsed;
+          }
+
+          updateSheetsBadges('Sheets: Live synced', true);
+          renderWorkouts();
+          renderAll();
+          showToast('Synced live data from both Google Sheets.');
+        } catch (err) {
+          showToast('Sheet sync error: ' + err.message, true);
+        }
+      }
+
+      async function appendFoodRowToSheet(dateStr, entry) {
+        if (!accessToken) return null;
+        const range = encodeURIComponent(FOOD_TAB + '!A:J');
+        const values = [[
+          dateStr,
+          dayNameFromDate(dateStr),
+          entry.meal,
+          entry.name,
+          entry.servings,
+          entry.cal,
+          entry.p,
+          entry.c,
+          entry.f,
+          entry.notes || ''
+        ]];
+        const res = await sheetsFetch(
+          'https://sheets.googleapis.com/v4/spreadsheets/' + FOOD_SHEET_ID + '/values/' + range + ':append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ values: values })
+          }
+        );
+        const updatedRange = (res && res.updates && res.updates.updatedRange) || '';
+        const match = updatedRange.match(/!A(\d+):/);
+        return match ? Number(match[1]) : null;
+      }
+
+      async function clearFoodRowInSheet(sheetRow) {
+        if (!accessToken || !sheetRow) return;
+        const range = encodeURIComponent(FOOD_TAB + '!A' + sheetRow + ':J' + sheetRow);
+        await sheetsFetch(
+          'https://sheets.googleapis.com/v4/spreadsheets/' + FOOD_SHEET_ID + '/values/' + range + ':clear',
+          { method: 'POST' }
+        );
+      }
+
+      function requestSheetsToken() {
+        if (!window.google || !google.accounts || !google.accounts.oauth2) {
+          showToast('Google Auth library still loading. Try again in a second.', true);
+          return;
+        }
+        if (!tokenClient) {
+          tokenClient = google.accounts.oauth2.initTokenClient({
+            client_id: GOOGLE_CLIENT_ID,
+            scope: SHEETS_SCOPE,
+            hint: OWNER_EMAIL,
+            callback: function (resp) {
+              if (resp && resp.access_token) {
+                accessToken = resp.access_token;
+                updateSheetsBadges('Sheets: Connected', true);
+                pullAllSheets();
+              } else {
+                showToast('Sheets authorization was canceled.', true);
+              }
+            }
+          });
+        }
+        tokenClient.requestAccessToken({ prompt: accessToken ? '' : 'consent' });
       }
 
       function decodeJwtPayload(token) {
@@ -947,7 +1182,6 @@
           errEl.classList.add('hidden');
           document.getElementById('signedInEmailLabel').textContent = payload.email;
           renderLockState();
-          closeModal('ownerLockModal');
           showToast('Signed in as ' + payload.email);
         } else {
           errEl.textContent = 'Access denied for ' + payload.email + '. Owner account required.';
@@ -975,17 +1209,6 @@
         }
       }
 
-      function cloneLogs(obj) {
-        return JSON.parse(JSON.stringify(obj));
-      }
-
-      let isOwnerUnlocked = false;
-      let currentDate = DEFAULT_TODAY;
-      let foodLogs = storageGet(STORAGE_KEYS.logs, null) || cloneLogs(DEFAULT_LOGS);
-      let macroTargets = Object.assign({}, DEFAULT_TARGETS, storageGet(STORAGE_KEYS.targets, {}));
-      let airStats = Object.assign({}, DEFAULT_AIR_STATS, storageGet(STORAGE_KEYS.air, {}));
-      let toastTimer = null;
-
       function escapeHtml(str) {
         return String(str == null ? '' : str)
           .replace(/&/g, '&amp;')
@@ -1012,7 +1235,7 @@
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           toast.classList.add('hidden-toast');
-        }, 3200);
+        }, 3400);
       }
 
       function computeDayTotals(dateStr) {
@@ -1170,6 +1393,10 @@
         document.getElementById('homeCarbsBar').style.width = Math.min((totals.c / Math.max(target.carbs, 1)) * 100, 100) + '%';
         document.getElementById('homeFatBar').style.width = Math.min((totals.f / Math.max(target.fat, 1)) * 100, 100) + '%';
 
+        const totalFloors = cardioLog.reduce(function (s, r) { return s + (Number(r.floors) || 0); }, 0);
+        document.getElementById('homeFloorsTotal').textContent = fmtNum(totalFloors, 0) + ' Floors';
+        document.getElementById('kpiFloorsVal').textContent = fmtNum(totalFloors, 0);
+
         document.getElementById('homeAirSteps').textContent = airStats.steps != null ? fmtNum(airStats.steps, 0) : '—';
         document.getElementById('homeAirHr').textContent = airStats.restingHr != null ? airStats.restingHr + ' bpm' : '—';
         document.getElementById('homeAirSleep').textContent = airStats.sleepHours != null ? airStats.sleepHours + ' hrs' : '—';
@@ -1276,10 +1503,11 @@
           );
         }).join('');
 
-        const upperBodyEl = document.getElementById('upperBodyTableBody');
-        upperBodyEl.innerHTML = UPPER_BODY_LOG.map(function (row) {
+        const upperVol = upperBodyLog.reduce(function (s, r) { return s + (Number(r.volume) || 0); }, 0);
+        document.getElementById('upperBodyTableBody').innerHTML = upperBodyLog.map(function (row) {
           return (
             '<tr class="hover:bg-cream/50 transition-colors">' +
+              '<td class="px-4 py-3 whitespace-nowrap text-xs text-slateBg">' + escapeHtml(row.date || '—') + '</td>' +
               '<td class="px-4 py-3 font-medium text-slateDeep">' + escapeHtml(row.exercise) + '</td>' +
               '<td class="px-4 py-3 text-slateBg text-xs">' + escapeHtml(row.target) + '</td>' +
               '<td class="px-4 py-3 text-center whitespace-nowrap">' + (row.sets != null ? row.sets + ' × ' + row.reps : '—') + '</td>' +
@@ -1290,33 +1518,33 @@
           );
         }).join('') +
         '<tr class="bg-cream font-semibold text-slateDeep">' +
-          '<td class="px-4 py-3" colspan="4">Total Upper Body Volume (2026-12-21)</td>' +
-          '<td class="px-4 py-3 text-right">45,390</td>' +
-          '<td class="px-4 py-3 text-xs font-normal text-slateBg">Machines: 39,240 + Carry/Shrugs: 6,150</td>' +
+          '<td class="px-4 py-3" colspan="5">Total Upper Body Volume</td>' +
+          '<td class="px-4 py-3 text-right">' + fmtNum(upperVol, 0) + '</td>' +
+          '<td class="px-4 py-3 text-xs font-normal text-slateBg">lbs</td>' +
         '</tr>';
 
-        const lowerBodyEl = document.getElementById('lowerBodyTableBody');
-        lowerBodyEl.innerHTML = LOWER_BODY_LOG.map(function (row) {
+        const lowerVol = lowerBodyLog.reduce(function (s, r) { return s + (Number(r.volume) || 0); }, 0);
+        document.getElementById('lowerBodyTableBody').innerHTML = lowerBodyLog.map(function (row) {
           return (
             '<tr class="hover:bg-cream/50 transition-colors">' +
+              '<td class="px-4 py-3 whitespace-nowrap text-xs text-slateBg">' + escapeHtml(row.date || '—') + '</td>' +
               '<td class="px-4 py-3 font-medium text-slateDeep">' + escapeHtml(row.exercise) + '</td>' +
               '<td class="px-4 py-3 text-slateBg text-xs">' + escapeHtml(row.target) + '</td>' +
-              '<td class="px-4 py-3 text-center whitespace-nowrap">' + row.sets + ' × ' + row.reps + '</td>' +
+              '<td class="px-4 py-3 text-center whitespace-nowrap">' + (row.sets != null ? row.sets + ' × ' + row.reps : '—') + '</td>' +
               '<td class="px-4 py-3 text-right whitespace-nowrap font-medium">' + (row.weight != null ? fmtNum(row.weight, 0) : '—') + '</td>' +
-              '<td class="px-4 py-3 text-center whitespace-nowrap text-xs text-slateBg">' + escapeHtml(row.rest) + '</td>' +
+              '<td class="px-4 py-3 text-center whitespace-nowrap text-xs text-slateBg">' + escapeHtml(row.rest || '—') + '</td>' +
               '<td class="px-4 py-3 text-right whitespace-nowrap font-semibold text-slateDeep">' + (row.volume != null ? fmtNum(row.volume, 0) : '—') + '</td>' +
-              '<td class="px-4 py-3 text-xs text-slateBg/85">' + escapeHtml(row.notes) + '</td>' +
+              '<td class="px-4 py-3 text-xs text-slateBg/85">' + escapeHtml(row.notes || '—') + '</td>' +
             '</tr>'
           );
         }).join('') +
         '<tr class="bg-cream font-semibold text-slateDeep">' +
-          '<td class="px-4 py-3" colspan="5">Total Lower Body Volume (2026-12-18)</td>' +
-          '<td class="px-4 py-3 text-right">61,920</td>' +
-          '<td class="px-4 py-3 text-xs font-normal text-slateBg">Hip Thrust weight not yet recorded</td>' +
+          '<td class="px-4 py-3" colspan="6">Total Lower Body Volume</td>' +
+          '<td class="px-4 py-3 text-right">' + fmtNum(lowerVol, 0) + '</td>' +
+          '<td class="px-4 py-3 text-xs font-normal text-slateBg">lbs</td>' +
         '</tr>';
 
-        const cardioEl = document.getElementById('cardioTableBody');
-        cardioEl.innerHTML = CARDIO_LOG.map(function (row) {
+        document.getElementById('cardioTableBody').innerHTML = cardioLog.map(function (row) {
           return (
             '<tr class="hover:bg-cream/50 transition-colors">' +
               '<td class="px-4 py-3 whitespace-nowrap">' + escapeHtml(row.date) + '</td>' +
@@ -1385,6 +1613,9 @@
           });
         });
 
+        document.getElementById('connectSheetsBtn').addEventListener('click', requestSheetsToken);
+        document.getElementById('syncSheetsBtn').addEventListener('click', pullAllSheets);
+
         document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             closeModal(btn.getAttribute('data-close-modal'));
@@ -1398,6 +1629,8 @@
 
         document.getElementById('lockNowBtn').addEventListener('click', function () {
           isOwnerUnlocked = false;
+          accessToken = null;
+          updateSheetsBadges('Sheets: Offline snapshot', false);
           if (window.google && google.accounts && google.accounts.id) {
             google.accounts.id.disableAutoSelect();
           }
@@ -1431,7 +1664,6 @@
           const lines = [
             'Bret Draper — Macro Log (' + currentDate + ')',
             'Totals: ' + fmtNum(totals.cal, 0) + ' kcal | P ' + fmtNum(totals.p, 1) + 'g | C ' + fmtNum(totals.c, 1) + 'g | F ' + fmtNum(totals.f, 1) + 'g',
-            'Targets: ' + macroTargets.calories + ' kcal (' + macroTargets.rangeMin + '-' + macroTargets.rangeMax + ') | P ' + macroTargets.protein + 'g | C ' + macroTargets.carbs + 'g | F ' + macroTargets.fat + 'g',
             ''
           ];
           entries.forEach(function (item) {
@@ -1530,7 +1762,7 @@
           }
         });
 
-        document.getElementById('addFoodForm').addEventListener('submit', function (e) {
+        document.getElementById('addFoodForm').addEventListener('submit', async function (e) {
           e.preventDefault();
           if (!isOwnerUnlocked) return;
           const entry = {
@@ -1554,20 +1786,41 @@
           document.getElementById('foodMeal').value = 'Snack';
           document.getElementById('upcStatus').classList.add('hidden');
           renderAll();
-          showToast('Added "' + entry.name + '" to ' + currentDate + '.');
+
+          if (accessToken) {
+            try {
+              const rowNum = await appendFoodRowToSheet(currentDate, entry);
+              if (rowNum) entry.sheetRow = rowNum;
+              storageSet(STORAGE_KEYS.logs, foodLogs);
+              showToast('Added "' + entry.name + '" & synced to Google Sheet.');
+            } catch (err) {
+              showToast('Saved locally, but Sheet sync failed: ' + err.message, true);
+            }
+          } else {
+            showToast('Added "' + entry.name + '" locally (connect Sheets to sync).');
+          }
         });
 
-        document.getElementById('foodLogList').addEventListener('click', function (e) {
+        document.getElementById('foodLogList').addEventListener('click', async function (e) {
           const btn = e.target.closest('[data-delete-food]');
           if (!btn || !isOwnerUnlocked) return;
           const id = btn.getAttribute('data-delete-food');
           if (!Array.isArray(foodLogs[currentDate])) return;
-          foodLogs[currentDate] = foodLogs[currentDate].filter(function (item) {
-            return item.id !== id;
-          });
+          const targetItem = foodLogs[currentDate].find(function (item) { return item.id === id; });
+          foodLogs[currentDate] = foodLogs[currentDate].filter(function (item) { return item.id !== id; });
           storageSet(STORAGE_KEYS.logs, foodLogs);
           renderAll();
-          showToast('Food entry removed.');
+
+          if (accessToken && targetItem && targetItem.sheetRow) {
+            try {
+              await clearFoodRowInSheet(targetItem.sheetRow);
+              showToast('Removed locally & cleared from Google Sheet.');
+            } catch (err) {
+              showToast('Removed locally, but Sheet clear failed: ' + err.message, true);
+            }
+          } else {
+            showToast('Food entry removed.');
+          }
         });
 
         document.getElementById('resetSheetDataBtn').addEventListener('click', function () {
@@ -1576,13 +1829,13 @@
         });
         document.getElementById('confirmResetBtn').addEventListener('click', function () {
           if (!isOwnerUnlocked) return;
-          foodLogs = cloneLogs(DEFAULT_LOGS);
+          foodLogs = JSON.parse(JSON.stringify(DEFAULT_LOGS));
           macroTargets = Object.assign({}, DEFAULT_TARGETS);
           storageSet(STORAGE_KEYS.logs, foodLogs);
           storageSet(STORAGE_KEYS.targets, macroTargets);
           closeModal('resetConfirmModal');
           renderAll();
-          showToast('Reset to default Google Sheet data.');
+          showToast('Local cache reset.');
         });
 
         document.querySelectorAll('.workout-filter-btn').forEach(function (btn) {
