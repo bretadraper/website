@@ -75,7 +75,6 @@
   <header class="bg-slateDeep text-cream sticky top-0 z-40 border-b border-slateBg/60">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
       <div class="flex items-center justify-between h-16">
-        <!-- Brand -->
         <button type="button" data-tab-target="home" class="flex items-center gap-3 text-left focus:outline-none">
           <span class="w-9 h-9 rounded-full bg-terracotta flex items-center justify-center font-serif font-bold text-cream text-sm tracking-wide shrink-0">BD</span>
           <span class="leading-tight">
@@ -84,7 +83,6 @@
           </span>
         </button>
 
-        <!-- Desktop Navigation -->
         <nav class="hidden md:flex items-center gap-1" aria-label="Primary">
           <button type="button" data-tab-target="home" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap">Home</button>
           <button type="button" data-tab-target="macros" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap">Macro Tracker</button>
@@ -96,7 +94,6 @@
           </button>
         </nav>
 
-        <!-- Mobile Controls -->
         <div class="flex md:hidden items-center gap-2">
           <button type="button" id="ownerLockBtnMobile" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold border transition-colors">
             <svg class="lock-icon-svg w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
@@ -116,7 +113,6 @@
         </div>
       </div>
 
-      <!-- Mobile Dropdown Menu -->
       <div id="mobileMenu" class="md:hidden hidden pb-4 pt-2 border-t border-slateBg/60 space-y-1">
         <button type="button" data-tab-target="home" class="nav-btn-mobile block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors">Home</button>
         <button type="button" data-tab-target="macros" class="nav-btn-mobile block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors">Macro Tracker</button>
@@ -131,7 +127,6 @@
 
     <!-- ==================== HOME TAB ==================== -->
     <section id="tab-home" class="tab-panel active space-y-6">
-      <!-- Hero / Profile Strip -->
       <div class="bg-slateDeep text-cream rounded-2xl p-6 sm:p-8 card-shadow">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
@@ -149,9 +144,7 @@
         </div>
       </div>
 
-      <!-- Dashboard Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Calorie Ring & Macro Summary -->
         <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-creamMuted card-shadow">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
             <div>
@@ -165,7 +158,6 @@
           </div>
 
           <div class="flex flex-col sm:flex-row items-center gap-6">
-            <!-- SVG Ring -->
             <div class="relative w-44 h-44 shrink-0">
               <svg class="w-full h-full -rotate-90" viewBox="0 0 180 180">
                 <circle cx="90" cy="90" r="76" fill="none" stroke="#EAE3D5" stroke-width="14"></circle>
@@ -178,7 +170,6 @@
               </div>
             </div>
 
-            <!-- Macro Bars -->
             <div class="w-full flex-1 space-y-4">
               <div>
                 <div class="flex justify-between text-sm mb-1">
@@ -212,7 +203,6 @@
           </div>
         </div>
 
-        <!-- Workout & Cardio Snapshot -->
         <div class="lg:col-span-5 flex flex-col gap-4">
           <div class="bg-white rounded-2xl p-6 border border-creamMuted card-shadow flex-1">
             <div class="flex items-center justify-between mb-4">
@@ -245,7 +235,6 @@
             </div>
           </div>
 
-          <!-- Air Quick Strip -->
           <div class="bg-white rounded-2xl p-5 border border-creamMuted card-shadow">
             <div class="flex items-center justify-between mb-3">
               <h3 class="font-serif text-lg font-semibold text-slateDeep">Fitbit Air Telemetry</h3>
@@ -269,7 +258,6 @@
         </div>
       </div>
 
-      <!-- Quick Links Row -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <button type="button" data-tab-target="macros" class="bg-white hover:border-terracotta border border-creamMuted rounded-xl p-4 text-left transition-colors card-shadow">
           <p class="text-xs uppercase tracking-wider text-terracotta font-semibold">Nutrition</p>
@@ -291,7 +279,6 @@
 
     <!-- ==================== MACRO TRACKER TAB ==================== -->
     <section id="tab-macros" class="tab-panel space-y-6">
-      <!-- Header & Date Controls -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 class="font-serif text-3xl font-semibold text-slateDeep">Macro Tracker</h1>
@@ -305,7 +292,6 @@
         </div>
       </div>
 
-      <!-- Ring + Macro Breakdown -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-creamMuted card-shadow flex flex-col items-center justify-center">
           <div class="relative w-48 h-48">
@@ -322,7 +308,6 @@
           <p id="macroDateBanner" class="text-xs font-medium text-slateBg mt-4">Viewing: 2026-12-23</p>
           <p id="macroRangeBanner" class="text-[11px] text-slateBg/75 mt-0.5">Target range: 2,600–3,000 kcal</p>
 
-          <!-- Action Buttons -->
           <div class="flex flex-wrap justify-center gap-2 mt-5 w-full">
             <button type="button" id="copyTextBtn" class="px-3 py-1.5 rounded-lg bg-cream hover:bg-creamMuted text-xs font-semibold text-slateDeep border border-creamMuted transition-colors">Copy Text</button>
             <button type="button" id="copyCsvBtn" class="px-3 py-1.5 rounded-lg bg-cream hover:bg-creamMuted text-xs font-semibold text-slateDeep border border-creamMuted transition-colors">Copy CSV</button>
@@ -337,7 +322,6 @@
           </div>
 
           <div class="space-y-4">
-            <!-- Protein -->
             <div class="rounded-xl bg-cream/70 p-4 border border-creamMuted">
               <div class="flex flex-wrap justify-between items-baseline gap-2 mb-1.5">
                 <span class="font-semibold text-slateDeep">Protein <span class="text-xs font-normal text-slateBg/75">(4 kcal/g)</span></span>
@@ -352,7 +336,6 @@
               </div>
             </div>
 
-            <!-- Carbs -->
             <div class="rounded-xl bg-cream/70 p-4 border border-creamMuted">
               <div class="flex flex-wrap justify-between items-baseline gap-2 mb-1.5">
                 <span class="font-semibold text-slateDeep">Carbs <span class="text-xs font-normal text-slateBg/75">(4 kcal/g)</span></span>
@@ -367,7 +350,6 @@
               </div>
             </div>
 
-            <!-- Fat -->
             <div class="rounded-xl bg-cream/70 p-4 border border-creamMuted">
               <div class="flex flex-wrap justify-between items-baseline gap-2 mb-1.5">
                 <span class="font-semibold text-slateDeep">Fat <span class="text-xs font-normal text-slateBg/75">(9 kcal/g)</span></span>
@@ -392,7 +374,6 @@
             <h2 class="font-serif text-xl font-semibold text-slateDeep">Quick Add Food</h2>
             <p class="text-xs text-slateBg/80">Adds an entry to <span id="addFoodDateLabel" class="font-semibold">2026-12-23</span></p>
           </div>
-          <!-- UPC Barcode Lookup -->
           <form id="upcForm" class="flex items-center gap-2 w-full sm:w-auto">
             <input type="text" id="upcInput" inputmode="numeric" placeholder="UPC / Barcode (e.g. 041190072927)" class="flex-1 sm:w-60 px-3 py-1.5 rounded-lg border border-creamMuted text-sm focus:outline-none focus:border-terracotta">
             <button type="submit" id="upcLookupBtn" class="px-3.5 py-1.5 rounded-lg bg-sage hover:opacity-90 text-cream text-xs font-semibold transition-opacity whitespace-nowrap">Lookup UPC</button>
@@ -474,7 +455,6 @@
         </div>
       </div>
 
-      <!-- KPI Strip -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="bg-white rounded-xl p-4 border border-creamMuted card-shadow">
           <p class="text-[11px] uppercase tracking-wider text-slateBg/75 font-semibold">Upper Body Sessions</p>
@@ -498,13 +478,11 @@
         </div>
       </div>
 
-      <!-- Split Schedule -->
       <div id="workout-section-schedule" class="workout-section bg-white rounded-2xl p-6 border border-creamMuted card-shadow">
         <h2 class="font-serif text-xl font-semibold text-slateDeep mb-4">Rolling Split Calendar (Dec 18 – Dec 29, 2026)</h2>
         <div id="splitCalendarGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
       </div>
 
-      <!-- Upper Body Log -->
       <div id="workout-section-upper" class="workout-section bg-white rounded-2xl border border-creamMuted card-shadow overflow-hidden">
         <div class="p-5 border-b border-creamMuted flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -530,7 +508,6 @@
         </div>
       </div>
 
-      <!-- Lower Body Log -->
       <div id="workout-section-lower" class="workout-section bg-white rounded-2xl border border-creamMuted card-shadow overflow-hidden">
         <div class="p-5 border-b border-creamMuted flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -557,7 +534,6 @@
         </div>
       </div>
 
-      <!-- Cardio Log -->
       <div id="workout-section-cardio" class="workout-section bg-white rounded-2xl border border-creamMuted card-shadow overflow-hidden">
         <div class="p-5 border-b border-creamMuted">
           <h2 class="font-serif text-xl font-semibold text-slateDeep">Cardio Log</h2>
@@ -594,7 +570,6 @@
         </button>
       </div>
 
-      <!-- Telemetry Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         <div class="bg-white rounded-2xl p-6 border border-creamMuted card-shadow">
           <div class="flex items-center justify-between">
@@ -665,7 +640,6 @@
     </section>
   </main>
 
-  <!-- Footer -->
   <footer class="border-t border-creamMuted bg-cream py-5 mt-8">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slateBg/80">
       <span>&copy; 2026 Bret Draper &bull; <strong class="text-slateDeep">bretdraper.me</strong></span>
@@ -683,7 +657,6 @@
         </button>
       </div>
 
-      <!-- Locked View -->
       <div id="ownerLockedView" class="space-y-4">
         <p class="text-sm text-slateBg">
           Editing is locked by default so visitors see a clean read-only dashboard. Sign in with the authorized owner Google account to log meals, edit macro targets, or update Fitbit Air stats.
@@ -694,7 +667,6 @@
         <p id="authError" class="text-xs text-red-600 text-center hidden"></p>
       </div>
 
-      <!-- Unlocked View -->
       <div id="ownerUnlockedView" class="hidden space-y-5">
         <div class="p-3.5 rounded-xl bg-sage/15 border border-sage/30 flex items-center justify-between">
           <div>
@@ -827,7 +799,6 @@
     (function () {
       'use strict';
 
-      // Constants
       const RING_CIRCUMFERENCE = 2 * Math.PI * 76;
       const STORAGE_KEYS = {
         logs: 'bret_macro_logs_v1',
@@ -857,7 +828,6 @@
         updatedAt: 'Seeded from Workout Log (2026-12-18)'
       };
 
-      // Seeded directly from "Food, Calorie & Macro Tracker" (Week 1)
       const DEFAULT_LOGS = {
         '2026-12-21': [
           { id: 'seed-21-1', meal: 'Dinner', name: 'Homemade Chicken Noodle Soup', servings: 4, cal: 620, p: 60, c: 64, f: 16, notes: '4 cups (~155 cal, 15g P, 16g C, 4g F per cup): rotisserie chicken, egg noodles, chicken broth, carrots, corn' },
@@ -929,7 +899,6 @@
         { date: '2026-12-18', dayType: 'Lower', machine: 'StairMaster', floors: 69, speed: 10, notes: 'Completed after leg day workout' }
       ];
 
-      // Safe localStorage helpers
       function storageGet(key, fallback) {
         try {
           const raw = window.localStorage.getItem(key);
@@ -948,7 +917,6 @@
         }
       }
 
-      // Google Identity Services helpers
       function decodeJwtPayload(token) {
         try {
           const base64Url = token.split('.')[1];
@@ -1011,16 +979,13 @@
         return JSON.parse(JSON.stringify(obj));
       }
 
-      // App State — ALWAYS locked on every page load
       let isOwnerUnlocked = false;
-      let activeTab = 'home';
       let currentDate = DEFAULT_TODAY;
       let foodLogs = storageGet(STORAGE_KEYS.logs, null) || cloneLogs(DEFAULT_LOGS);
       let macroTargets = Object.assign({}, DEFAULT_TARGETS, storageGet(STORAGE_KEYS.targets, {}));
       let airStats = Object.assign({}, DEFAULT_AIR_STATS, storageGet(STORAGE_KEYS.air, {}));
       let toastTimer = null;
 
-      // Utility helpers
       function escapeHtml(str) {
         return String(str == null ? '' : str)
           .replace(/&/g, '&amp;')
@@ -1114,14 +1079,8 @@
         document.body.removeChild(ta);
       }
 
-      // Render Owner Lock UI
       function renderLockState() {
-        if (isOwnerUnlocked) {
-          document.body.classList.remove('owner-locked');
-        } else {
-          document.body.classList.add('owner-locked');
-        }
-
+        document.body.classList.toggle('owner-locked', !isOwnerUnlocked);
         const lockBtns = [
           document.getElementById('ownerLockBtnDesktop'),
           document.getElementById('ownerLockBtnMobile')
@@ -1156,9 +1115,7 @@
         }
       }
 
-      // Render Navigation
       function switchTab(tabName) {
-        activeTab = tabName;
         document.querySelectorAll('.tab-panel').forEach(function (panel) {
           panel.classList.toggle('active', panel.id === 'tab-' + tabName);
         });
@@ -1189,7 +1146,6 @@
         if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
       }
 
-      // Render Home Dashboard
       function renderHome() {
         const totals = computeDayTotals(DEFAULT_TODAY);
         const target = macroTargets;
@@ -1214,13 +1170,11 @@
         document.getElementById('homeCarbsBar').style.width = Math.min((totals.c / Math.max(target.carbs, 1)) * 100, 100) + '%';
         document.getElementById('homeFatBar').style.width = Math.min((totals.f / Math.max(target.fat, 1)) * 100, 100) + '%';
 
-        // Air snippet on home
         document.getElementById('homeAirSteps').textContent = airStats.steps != null ? fmtNum(airStats.steps, 0) : '—';
         document.getElementById('homeAirHr').textContent = airStats.restingHr != null ? airStats.restingHr + ' bpm' : '—';
         document.getElementById('homeAirSleep').textContent = airStats.sleepHours != null ? airStats.sleepHours + ' hrs' : '—';
       }
 
-      // Render Macro Tracker Tab
       function renderMacroTracker() {
         const totals = computeDayTotals(currentDate);
         const target = macroTargets;
@@ -1239,7 +1193,6 @@
         remainEl.textContent = diff >= 0 ? fmtNum(diff, 0) + ' left' : fmtNum(Math.abs(diff), 0) + ' over';
         remainEl.className = 'text-xs font-semibold mt-1 ' + (diff >= 0 ? 'text-sage' : 'text-terracottaDark');
 
-        // 4/4/9 macro calorie breakdown
         const pKcal = totals.p * 4;
         const cKcal = totals.c * 4;
         const fKcal = totals.f * 9;
@@ -1265,7 +1218,6 @@
         document.getElementById('macroFatKcal').textContent = fmtNum(fKcal, 0) + ' kcal';
         document.getElementById('macroFatShare').textContent = fShare + '% of macro calories';
 
-        // Food log list
         document.getElementById('foodLogCount').textContent = entries.length + (entries.length === 1 ? ' item logged' : ' items logged');
         const listEl = document.getElementById('foodLogList');
         if (entries.length === 0) {
@@ -1306,7 +1258,6 @@
         }).join('');
       }
 
-      // Render Workouts Tab
       function renderWorkouts() {
         const calGrid = document.getElementById('splitCalendarGrid');
         calGrid.innerHTML = SHEET_SCHEDULE_NOTE.map(function (slot) {
@@ -1379,7 +1330,6 @@
         }).join('');
       }
 
-      // Render Google Air Tab
       function renderAir() {
         document.getElementById('airStepsVal').textContent = airStats.steps != null ? fmtNum(airStats.steps, 0) : '—';
         document.getElementById('airHrVal').textContent = airStats.restingHr != null ? airStats.restingHr + ' bpm' : '—';
@@ -1397,7 +1347,6 @@
         renderAir();
       }
 
-      // Modal Helpers
       function openModal(id) {
         const el = document.getElementById(id);
         if (!el) return;
@@ -1412,7 +1361,6 @@
         el.classList.remove('flex');
       }
 
-      // Bind Event Listeners
       function bindEvents() {
         document.querySelectorAll('[data-tab-target]').forEach(function (el) {
           el.addEventListener('click', function () {
@@ -1429,7 +1377,6 @@
           this.setAttribute('aria-expanded', String(!isOpen));
         });
 
-        // Owner Lock buttons (Google Sign-In)
         ['ownerLockBtnDesktop', 'ownerLockBtnMobile'].forEach(function (btnId) {
           document.getElementById(btnId).addEventListener('click', function () {
             document.getElementById('authError').classList.add('hidden');
@@ -1449,7 +1396,6 @@
           });
         });
 
-        // Sign out / Lock Now button
         document.getElementById('lockNowBtn').addEventListener('click', function () {
           isOwnerUnlocked = false;
           if (window.google && google.accounts && google.accounts.id) {
@@ -1460,7 +1406,6 @@
           showToast('Signed out (read-only mode).');
         });
 
-        // Date navigation
         document.getElementById('prevDayBtn').addEventListener('click', function () {
           currentDate = shiftDate(currentDate, -1);
           renderMacroTracker();
@@ -1480,7 +1425,6 @@
           }
         });
 
-        // Copy Text / Copy CSV
         document.getElementById('copyTextBtn').addEventListener('click', function () {
           const entries = Array.isArray(foodLogs[currentDate]) ? foodLogs[currentDate] : [];
           const totals = computeDayTotals(currentDate);
@@ -1506,7 +1450,6 @@
           copyToClipboard(rows.join('\n'), 'Daily CSV');
         });
 
-        // Edit Targets Modal
         document.getElementById('editTargetsBtn').addEventListener('click', function () {
           if (!isOwnerUnlocked) return;
           document.getElementById('targetCalInput').value = macroTargets.calories;
@@ -1535,7 +1478,6 @@
           showToast('Daily macro targets updated.');
         });
 
-        // UPC Barcode Lookup via Open Food Facts API
         document.getElementById('upcForm').addEventListener('submit', async function (e) {
           e.preventDefault();
           const upc = document.getElementById('upcInput').value.replace(/\D/g, '');
@@ -1588,7 +1530,6 @@
           }
         });
 
-        // Quick Add Food
         document.getElementById('addFoodForm').addEventListener('submit', function (e) {
           e.preventDefault();
           if (!isOwnerUnlocked) return;
@@ -1616,7 +1557,6 @@
           showToast('Added "' + entry.name + '" to ' + currentDate + '.');
         });
 
-        // Delete Food Item (delegated)
         document.getElementById('foodLogList').addEventListener('click', function (e) {
           const btn = e.target.closest('[data-delete-food]');
           if (!btn || !isOwnerUnlocked) return;
@@ -1630,7 +1570,6 @@
           showToast('Food entry removed.');
         });
 
-        // Reset to Default Sheet Data
         document.getElementById('resetSheetDataBtn').addEventListener('click', function () {
           if (!isOwnerUnlocked) return;
           openModal('resetConfirmModal');
@@ -1646,7 +1585,6 @@
           showToast('Reset to default Google Sheet data.');
         });
 
-        // Workout filter buttons
         document.querySelectorAll('.workout-filter-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
             const filter = btn.getAttribute('data-workout-filter');
@@ -1666,7 +1604,6 @@
           });
         });
 
-        // Google Air modal
         document.getElementById('openAirModalBtn').addEventListener('click', function () {
           if (!isOwnerUnlocked) return;
           document.getElementById('airStepsInput').value = airStats.steps != null ? airStats.steps : '';
@@ -1701,12 +1638,20 @@
         });
       }
 
-      // Initialize app
+      function initApp() {
+        renderWorkouts();
+        bindEvents();
+        switchTab('home');
+        renderAll();
+        initGoogleAuth();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
       window.addEventListener('load', initGoogleAuth);
-      renderWorkouts();
-      bindEvents();
-      switchTab('home');
-      renderAll();
     })();
   </script>
 </body>
