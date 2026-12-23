@@ -1032,4 +1032,682 @@
 
       function fmtNum(val, decimals) {
         const n = Number(val) || 0;
-        if (
+        if (decimals === 0) return Math.round(n).toLocaleString('en-US');
+        return Number(n.toFixed(decimals)).toLocaleString('en-US');
+      }
+
+      function showToast(message, isError) {
+        const toast = document.getElementById('toast');
+        const dot = document.getElementById('toastDot');
+        const msg = document.getElementById('toastMsg');
+        if (!toast || !msg || !dot) return;
+        msg.textContent = message;
+        dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (isError ? 'bg-red-400' : 'bg-sage');
+        toast.classList.remove('hidden-toast');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.add('hidden-toast');
+        }, 3200);
+      }
+
+      function computeDayTotals(dateStr) {
+        const entries = Array.isArray(foodLogs[dateStr]) ? foodLogs[dateStr] : [];
+        return entries.reduce(function (acc, item) {
+          acc.cal += Number(item.cal) || 0;
+          acc.p += Number(item.p) || 0;
+          acc.c += Number(item.c) || 0;
+          acc.f += Number(item.f) || 0;
+          return acc;
+        }, { cal: 0, p: 0, c: 0, f: 0, count: entries.length });
+      }
+
+      function updateRing(circleEl, consumed, target) {
+        if (!circleEl) return;
+        circleEl.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+        const safeTarget = Math.max(Number(target) || 1, 1);
+        const pct = Math.min(Math.max(consumed / safeTarget, 0), 1);
+        circleEl.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - pct));
+        if (consumed > macroTargets.rangeMax) {
+          circleEl.style.stroke = '#A35238';
+        } else if (consumed >= macroTargets.rangeMin) {
+          circleEl.style.stroke = '#6E8473';
+        } else {
+          circleEl.style.stroke = '#C26B4F';
+        }
+      }
+
+      function shiftDate(dateStr, deltaDays) {
+        const parts = dateStr.split('-').map(Number);
+        const dt = new Date(parts[0], parts[1] - 1, parts[2] + deltaDays);
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function copyToClipboard(text, label) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(label + ' copied to clipboard.');
+          }).catch(function () {
+            fallbackCopy(text, label);
+          });
+        } else {
+          fallbackCopy(text, label);
+        }
+      }
+
+      function fallbackCopy(text, label) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(label + ' copied to clipboard.');
+        } catch (err) {
+          showToast('Copy failed. Please try manually.', true);
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Render Owner Lock UI
+      function renderLockState() {
+        if (isOwnerUnlocked) {
+          document.body.classList.remove('owner-locked');
+        } else {
+          document.body.classList.add('owner-locked');
+        }
+
+        const lockBtns = [
+          document.getElementById('ownerLockBtnDesktop'),
+          document.getElementById('ownerLockBtnMobile')
+        ];
+        const lockedPath = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>';
+        const unlockedPath = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path>';
+
+        lockBtns.forEach(function (btn) {
+          if (!btn) return;
+          const labelEl = btn.querySelector('.lock-label-text');
+          const svgEl = btn.querySelector('.lock-icon-svg');
+          if (isOwnerUnlocked) {
+            btn.className = btn.id === 'ownerLockBtnDesktop'
+              ? 'ml-3 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border border-sage bg-sage/20 text-cream transition-colors whitespace-nowrap'
+              : 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold border border-sage bg-sage/20 text-cream transition-colors';
+            if (labelEl) labelEl.textContent = 'Unlocked';
+            if (svgEl) svgEl.innerHTML = unlockedPath;
+          } else {
+            btn.className = btn.id === 'ownerLockBtnDesktop'
+              ? 'ml-3 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border border-creamMuted/35 bg-slateDark text-creamMuted transition-colors whitespace-nowrap'
+              : 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold border border-creamMuted/35 bg-slateDark text-creamMuted transition-colors';
+            if (labelEl) labelEl.textContent = 'Locked';
+            if (svgEl) svgEl.innerHTML = lockedPath;
+          }
+        });
+
+        const lockedView = document.getElementById('ownerLockedView');
+        const unlockedView = document.getElementById('ownerUnlockedView');
+        if (lockedView && unlockedView) {
+          lockedView.classList.toggle('hidden', isOwnerUnlocked);
+          unlockedView.classList.toggle('hidden', !isOwnerUnlocked);
+        }
+      }
+
+      // Render Navigation
+      function switchTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll('.tab-panel').forEach(function (panel) {
+          panel.classList.toggle('active', panel.id === 'tab-' + tabName);
+        });
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          const isActive = btn.getAttribute('data-tab-target') === tabName;
+          btn.className = isActive
+            ? 'nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-slateBg text-cream transition-colors whitespace-nowrap'
+            : 'nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-creamMuted/85 hover:bg-slateDark hover:text-cream transition-colors whitespace-nowrap';
+        });
+        document.querySelectorAll('.nav-btn-mobile').forEach(function (btn) {
+          const isActive = btn.getAttribute('data-tab-target') === tabName;
+          btn.className = isActive
+            ? 'nav-btn-mobile block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold bg-slateBg text-cream transition-colors'
+            : 'nav-btn-mobile block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-creamMuted/85 hover:bg-slateDark hover:text-cream transition-colors';
+        });
+        closeMobileMenu();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function closeMobileMenu() {
+        const menu = document.getElementById('mobileMenu');
+        const openIcon = document.getElementById('menuIconOpen');
+        const closeIcon = document.getElementById('menuIconClose');
+        const toggleBtn = document.getElementById('mobileMenuBtn');
+        if (menu) menu.classList.add('hidden');
+        if (openIcon) openIcon.classList.remove('hidden');
+        if (closeIcon) closeIcon.classList.add('hidden');
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      // Render Home Dashboard
+      function renderHome() {
+        const totals = computeDayTotals(DEFAULT_TODAY);
+        const target = macroTargets;
+
+        document.getElementById('homeTodayLabel').textContent = DEFAULT_TODAY + ' • ' + totals.count + ' items logged';
+        document.getElementById('homeTargetPill').textContent = 'Target: ' + fmtNum(target.calories, 0) + ' kcal';
+        document.getElementById('homeRangeNote').textContent = 'Daily target range: ' + fmtNum(target.rangeMin, 0) + '–' + fmtNum(target.rangeMax, 0) + ' kcal';
+
+        updateRing(document.getElementById('homeCalorieRing'), totals.cal, target.calories);
+        document.getElementById('homeCalValue').textContent = fmtNum(totals.cal, 0);
+        document.getElementById('homeCalTarget').textContent = 'of ' + fmtNum(target.calories, 0) + ' kcal';
+        const diff = target.calories - totals.cal;
+        const remainEl = document.getElementById('homeCalRemain');
+        remainEl.textContent = diff >= 0 ? fmtNum(diff, 0) + ' left' : fmtNum(Math.abs(diff), 0) + ' over';
+        remainEl.className = 'text-[11px] font-semibold mt-1 ' + (diff >= 0 ? 'text-sage' : 'text-terracottaDark');
+
+        document.getElementById('homeProteinText').textContent = fmtNum(totals.p, 1) + ' / ' + target.protein + 'g';
+        document.getElementById('homeCarbsText').textContent = fmtNum(totals.c, 1) + ' / ' + target.carbs + 'g';
+        document.getElementById('homeFatText').textContent = fmtNum(totals.f, 1) + ' / ' + target.fat + 'g';
+
+        document.getElementById('homeProteinBar').style.width = Math.min((totals.p / Math.max(target.protein, 1)) * 100, 100) + '%';
+        document.getElementById('homeCarbsBar').style.width = Math.min((totals.c / Math.max(target.carbs, 1)) * 100, 100) + '%';
+        document.getElementById('homeFatBar').style.width = Math.min((totals.f / Math.max(target.fat, 1)) * 100, 100) + '%';
+
+        // Air snippet on home
+        document.getElementById('homeAirSteps').textContent = airStats.steps != null ? fmtNum(airStats.steps, 0) : '—';
+        document.getElementById('homeAirHr').textContent = airStats.restingHr != null ? airStats.restingHr + ' bpm' : '—';
+        document.getElementById('homeAirSleep').textContent = airStats.sleepHours != null ? airStats.sleepHours + ' hrs' : '—';
+      }
+
+      // Render Macro Tracker Tab
+      function renderMacroTracker() {
+        const totals = computeDayTotals(currentDate);
+        const target = macroTargets;
+        const entries = Array.isArray(foodLogs[currentDate]) ? foodLogs[currentDate] : [];
+
+        document.getElementById('datePicker').value = currentDate;
+        document.getElementById('macroDateBanner').textContent = 'Viewing: ' + currentDate + (currentDate === DEFAULT_TODAY ? ' (Today)' : '');
+        document.getElementById('macroRangeBanner').textContent = 'Target range: ' + fmtNum(target.rangeMin, 0) + '–' + fmtNum(target.rangeMax, 0) + ' kcal';
+        document.getElementById('addFoodDateLabel').textContent = currentDate;
+
+        updateRing(document.getElementById('macroCalorieRing'), totals.cal, target.calories);
+        document.getElementById('macroCalValue').textContent = fmtNum(totals.cal, 0);
+        document.getElementById('macroCalTarget').textContent = 'of ' + fmtNum(target.calories, 0) + ' kcal';
+        const diff = target.calories - totals.cal;
+        const remainEl = document.getElementById('macroCalRemain');
+        remainEl.textContent = diff >= 0 ? fmtNum(diff, 0) + ' left' : fmtNum(Math.abs(diff), 0) + ' over';
+        remainEl.className = 'text-xs font-semibold mt-1 ' + (diff >= 0 ? 'text-sage' : 'text-terracottaDark');
+
+        // 4/4/9 macro calorie breakdown
+        const pKcal = totals.p * 4;
+        const cKcal = totals.c * 4;
+        const fKcal = totals.f * 9;
+        const macroKcalTotal = pKcal + cKcal + fKcal;
+        const pShare = macroKcalTotal > 0 ? Math.round((pKcal / macroKcalTotal) * 100) : 0;
+        const cShare = macroKcalTotal > 0 ? Math.round((cKcal / macroKcalTotal) * 100) : 0;
+        const fShare = macroKcalTotal > 0 ? Math.round((fKcal / macroKcalTotal) * 100) : 0;
+
+        document.getElementById('macroCalcTotal').textContent = 'Macro kcal: ' + fmtNum(macroKcalTotal, 0);
+
+        document.getElementById('macroProteinDetail').textContent = fmtNum(totals.p, 1) + 'g / ' + target.protein + 'g';
+        document.getElementById('macroProteinBar').style.width = Math.min((totals.p / Math.max(target.protein, 1)) * 100, 100) + '%';
+        document.getElementById('macroProteinKcal').textContent = fmtNum(pKcal, 0) + ' kcal';
+        document.getElementById('macroProteinShare').textContent = pShare + '% of macro calories';
+
+        document.getElementById('macroCarbsDetail').textContent = fmtNum(totals.c, 1) + 'g / ' + target.carbs + 'g';
+        document.getElementById('macroCarbsBar').style.width = Math.min((totals.c / Math.max(target.carbs, 1)) * 100, 100) + '%';
+        document.getElementById('macroCarbsKcal').textContent = fmtNum(cKcal, 0) + ' kcal';
+        document.getElementById('macroCarbsShare').textContent = cShare + '% of macro calories';
+
+        document.getElementById('macroFatDetail').textContent = fmtNum(totals.f, 1) + 'g / ' + target.fat + 'g';
+        document.getElementById('macroFatBar').style.width = Math.min((totals.f / Math.max(target.fat, 1)) * 100, 100) + '%';
+        document.getElementById('macroFatKcal').textContent = fmtNum(fKcal, 0) + ' kcal';
+        document.getElementById('macroFatShare').textContent = fShare + '% of macro calories';
+
+        // Food log list
+        document.getElementById('foodLogCount').textContent = entries.length + (entries.length === 1 ? ' item logged' : ' items logged');
+        const listEl = document.getElementById('foodLogList');
+        if (entries.length === 0) {
+          listEl.innerHTML = '<div class="p-8 text-center text-sm text-slateBg/75">No food entries logged for ' + escapeHtml(currentDate) + '.</div>';
+          return;
+        }
+
+        const mealColors = {
+          Breakfast: 'bg-terracotta/15 text-terracottaDark',
+          Lunch: 'bg-sage/20 text-slateDeep',
+          Dinner: 'bg-slateDeep/10 text-slateDeep',
+          Snack: 'bg-creamMuted text-slateBg'
+        };
+
+        listEl.innerHTML = entries.map(function (item) {
+          const badgeClass = mealColors[item.meal] || mealColors.Snack;
+          return (
+            '<div class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-cream/40 transition-colors">' +
+              '<div class="min-w-0 flex-1">' +
+                '<div class="flex flex-wrap items-center gap-2">' +
+                  '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ' + badgeClass + '">' + escapeHtml(item.meal) + '</span>' +
+                  '<span class="font-semibold text-slateDeep text-sm">' + escapeHtml(item.name) + '</span>' +
+                  '<span class="text-xs text-slateBg/70">×' + escapeHtml(item.servings || 1) + '</span>' +
+                '</div>' +
+                (item.notes ? '<p class="text-xs text-slateBg/80 mt-1 leading-relaxed">' + escapeHtml(item.notes) + '</p>' : '') +
+              '</div>' +
+              '<div class="flex items-center justify-between sm:justify-end gap-4 shrink-0">' +
+                '<div class="text-right">' +
+                  '<p class="text-sm font-bold text-slateDeep">' + fmtNum(item.cal, 0) + ' kcal</p>' +
+                  '<p class="text-[11px] text-slateBg/80">P ' + fmtNum(item.p, 1) + 'g &bull; C ' + fmtNum(item.c, 1) + 'g &bull; F ' + fmtNum(item.f, 1) + 'g</p>' +
+                '</div>' +
+                '<button type="button" data-delete-food="' + escapeHtml(item.id) + '" class="owner-only p-1.5 rounded-lg text-slateBg/60 hover:text-red-600 hover:bg-red-50 transition-colors" title="Delete entry" aria-label="Delete ' + escapeHtml(item.name) + '">' +
+                  '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>' +
+                '</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      // Render Workouts Tab
+      function renderWorkouts() {
+        const calGrid = document.getElementById('splitCalendarGrid');
+        calGrid.innerHTML = SHEET_SCHEDULE_NOTE.map(function (slot) {
+          let cls = 'bg-cream border-creamMuted text-slateBg';
+          if (slot.workout === 'Upper Body') cls = 'bg-slateDeep border-slateDeep text-cream';
+          if (slot.workout === 'Lower Body') cls = 'bg-terracotta border-terracotta text-cream';
+          const isToday = slot.date === DEFAULT_TODAY;
+          return (
+            '<div class="rounded-xl border p-3 ' + cls + (isToday ? ' ring-2 ring-sage ring-offset-2 ring-offset-white' : '') + '">' +
+              '<div class="flex items-center justify-between text-[11px] opacity-85">' +
+                '<span>' + escapeHtml(slot.day) + '</span>' +
+                '<span>' + escapeHtml(slot.date.slice(5)) + '</span>' +
+              '</div>' +
+              '<p class="font-semibold text-sm mt-1">' + escapeHtml(slot.workout) + '</p>' +
+            '</div>'
+          );
+        }).join('');
+
+        const upperBodyEl = document.getElementById('upperBodyTableBody');
+        upperBodyEl.innerHTML = UPPER_BODY_LOG.map(function (row) {
+          return (
+            '<tr class="hover:bg-cream/50 transition-colors">' +
+              '<td class="px-4 py-3 font-medium text-slateDeep">' + escapeHtml(row.exercise) + '</td>' +
+              '<td class="px-4 py-3 text-slateBg text-xs">' + escapeHtml(row.target) + '</td>' +
+              '<td class="px-4 py-3 text-center whitespace-nowrap">' + (row.sets != null ? row.sets + ' × ' + row.reps : '—') + '</td>' +
+              '<td class="px-4 py-3 text-right whitespace-nowrap font-medium">' + (row.weight != null ? fmtNum(row.weight, 0) : '—') + '</td>' +
+              '<td class="px-4 py-3 text-right whitespace-nowrap font-semibold text-slateDeep">' + (row.volume != null ? fmtNum(row.volume, 0) : '—') + '</td>' +
+              '<td class="px-4 py-3 text-xs text-slateBg/85">' + escapeHtml(row.notes || '—') + '</td>' +
+            '</tr>'
+          );
+        }).join('') +
+        '<tr class="bg-cream font-semibold text-slateDeep">' +
+          '<td class="px-4 py-3" colspan="4">Total Upper Body Volume (2026-12-21)</td>' +
+          '<td class="px-4 py-3 text-right">45,390</td>' +
+          '<td class="px-4 py-3 text-xs font-normal text-slateBg">Machines: 39,240 + Carry/Shrugs: 6,150</td>' +
+        '</tr>';
+
+        const lowerBodyEl = document.getElementById('lowerBodyTableBody');
+        lowerBodyEl.innerHTML = LOWER_BODY_LOG.map(function (row) {
+          return (
+            '<tr class="hover:bg-cream/50 transition-colors">' +
+              '<td class="px-4 py-3 font-medium text-slateDeep">' + escapeHtml(row.exercise) + '</td>' +
+              '<td class="px-4 py-3 text-slateBg text-xs">' + escapeHtml(row.target) + '</td>' +
+              '<td class="px-4 py-3 text-center whitespace-nowrap">' + row.sets + ' × ' + row.reps + '</td>' +
+              '<td class="px-4 py-3 text-right whitespace-nowrap font-medium">' + (row.weight != null ? fmtNum(row.weight, 0) : '—') + '</td>' +
+              '<td class="px-4 py-3 text-center whitespace-nowrap text-xs text-slateBg">' + escapeHtml(row.rest) + '</td>' +
+              '<td class="px-4 py-3 text-right whitespace-nowrap font-semibold text-slateDeep">' + (row.volume != null ? fmtNum(row.volume, 0) : '—') + '</td>' +
+              '<td class="px-4 py-3 text-xs text-slateBg/85">' + escapeHtml(row.notes) + '</td>' +
+            '</tr>'
+          );
+        }).join('') +
+        '<tr class="bg-cream font-semibold text-slateDeep">' +
+          '<td class="px-4 py-3" colspan="5">Total Lower Body Volume (2026-12-18)</td>' +
+          '<td class="px-4 py-3 text-right">61,920</td>' +
+          '<td class="px-4 py-3 text-xs font-normal text-slateBg">Hip Thrust weight not yet recorded</td>' +
+        '</tr>';
+
+        const cardioEl = document.getElementById('cardioTableBody');
+        cardioEl.innerHTML = CARDIO_LOG.map(function (row) {
+          return (
+            '<tr class="hover:bg-cream/50 transition-colors">' +
+              '<td class="px-4 py-3 whitespace-nowrap">' + escapeHtml(row.date) + '</td>' +
+              '<td class="px-4 py-3">' + escapeHtml(row.dayType) + '</td>' +
+              '<td class="px-4 py-3 font-medium text-slateDeep">' + escapeHtml(row.machine) + '</td>' +
+              '<td class="px-4 py-3 text-right font-bold text-terracotta">' + fmtNum(row.floors, 0) + '</td>' +
+              '<td class="px-4 py-3 text-center">' + escapeHtml(row.speed) + '</td>' +
+              '<td class="px-4 py-3 text-xs text-slateBg/85">' + escapeHtml(row.notes) + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      // Render Google Air Tab
+      function renderAir() {
+        document.getElementById('airStepsVal').textContent = airStats.steps != null ? fmtNum(airStats.steps, 0) : '—';
+        document.getElementById('airHrVal').textContent = airStats.restingHr != null ? airStats.restingHr + ' bpm' : '—';
+        document.getElementById('airSleepVal').textContent = airStats.sleepHours != null ? airStats.sleepHours + ' hrs' : '—';
+        document.getElementById('airAzmVal').textContent = airStats.activeZoneMinutes != null ? airStats.activeZoneMinutes + ' min' : '—';
+        document.getElementById('airFloorsVal').textContent = airStats.floors != null ? fmtNum(airStats.floors, 0) : '—';
+        document.getElementById('airUpdatedLabel').textContent = 'Last updated: ' + (airStats.updatedAt || 'Manual local entry');
+        document.getElementById('airNotesVal').textContent = airStats.notes || '';
+      }
+
+      function renderAll() {
+        renderLockState();
+        renderHome();
+        renderMacroTracker();
+        renderAir();
+      }
+
+      // Modal Helpers
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      // Bind Event Listeners
+      function bindEvents() {
+        document.querySelectorAll('[data-tab-target]').forEach(function (el) {
+          el.addEventListener('click', function () {
+            switchTab(el.getAttribute('data-tab-target'));
+          });
+        });
+
+        document.getElementById('mobileMenuBtn').addEventListener('click', function () {
+          const menu = document.getElementById('mobileMenu');
+          const isOpen = !menu.classList.contains('hidden');
+          menu.classList.toggle('hidden', isOpen);
+          document.getElementById('menuIconOpen').classList.toggle('hidden', !isOpen);
+          document.getElementById('menuIconClose').classList.toggle('hidden', isOpen);
+          this.setAttribute('aria-expanded', String(!isOpen));
+        });
+
+        // Owner Lock buttons (Google Sign-In)
+        ['ownerLockBtnDesktop', 'ownerLockBtnMobile'].forEach(function (btnId) {
+          document.getElementById(btnId).addEventListener('click', function () {
+            document.getElementById('authError').classList.add('hidden');
+            openModal('ownerLockModal');
+            if (!isOwnerUnlocked) initGoogleAuth();
+          });
+        });
+
+        document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            closeModal(btn.getAttribute('data-close-modal'));
+          });
+        });
+        document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+          backdrop.addEventListener('click', function (e) {
+            if (e.target === backdrop) closeModal(backdrop.id);
+          });
+        });
+
+        // Sign out / Lock Now button
+        document.getElementById('lockNowBtn').addEventListener('click', function () {
+          isOwnerUnlocked = false;
+          if (window.google && google.accounts && google.accounts.id) {
+            google.accounts.id.disableAutoSelect();
+          }
+          renderLockState();
+          closeModal('ownerLockModal');
+          showToast('Signed out (read-only mode).');
+        });
+
+        // Date navigation
+        document.getElementById('prevDayBtn').addEventListener('click', function () {
+          currentDate = shiftDate(currentDate, -1);
+          renderMacroTracker();
+        });
+        document.getElementById('nextDayBtn').addEventListener('click', function () {
+          currentDate = shiftDate(currentDate, 1);
+          renderMacroTracker();
+        });
+        document.getElementById('todayBtn').addEventListener('click', function () {
+          currentDate = DEFAULT_TODAY;
+          renderMacroTracker();
+        });
+        document.getElementById('datePicker').addEventListener('change', function (e) {
+          if (e.target.value) {
+            currentDate = e.target.value;
+            renderMacroTracker();
+          }
+        });
+
+        // Copy Text / Copy CSV
+        document.getElementById('copyTextBtn').addEventListener('click', function () {
+          const entries = Array.isArray(foodLogs[currentDate]) ? foodLogs[currentDate] : [];
+          const totals = computeDayTotals(currentDate);
+          const lines = [
+            'Bret Draper — Macro Log (' + currentDate + ')',
+            'Totals: ' + fmtNum(totals.cal, 0) + ' kcal | P ' + fmtNum(totals.p, 1) + 'g | C ' + fmtNum(totals.c, 1) + 'g | F ' + fmtNum(totals.f, 1) + 'g',
+            'Targets: ' + macroTargets.calories + ' kcal (' + macroTargets.rangeMin + '-' + macroTargets.rangeMax + ') | P ' + macroTargets.protein + 'g | C ' + macroTargets.carbs + 'g | F ' + macroTargets.fat + 'g',
+            ''
+          ];
+          entries.forEach(function (item) {
+            lines.push('- [' + item.meal + '] ' + item.name + ' (x' + (item.servings || 1) + '): ' + item.cal + ' kcal, P ' + item.p + 'g, C ' + item.c + 'g, F ' + item.f + 'g');
+          });
+          copyToClipboard(lines.join('\n'), 'Daily text summary');
+        });
+
+        document.getElementById('copyCsvBtn').addEventListener('click', function () {
+          const entries = Array.isArray(foodLogs[currentDate]) ? foodLogs[currentDate] : [];
+          const esc = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+          const rows = [['Date', 'Meal', 'Food Item', 'Servings', 'Calories', 'Protein (g)', 'Carbs (g)', 'Fat (g)', 'Notes'].join(',')];
+          entries.forEach(function (item) {
+            rows.push([esc(currentDate), esc(item.meal), esc(item.name), item.servings || 1, item.cal, item.p, item.c, item.f, esc(item.notes || '')].join(','));
+          });
+          copyToClipboard(rows.join('\n'), 'Daily CSV');
+        });
+
+        // Edit Targets Modal
+        document.getElementById('editTargetsBtn').addEventListener('click', function () {
+          if (!isOwnerUnlocked) return;
+          document.getElementById('targetCalInput').value = macroTargets.calories;
+          document.getElementById('targetMinInput').value = macroTargets.rangeMin;
+          document.getElementById('targetMaxInput').value = macroTargets.rangeMax;
+          document.getElementById('targetPInput').value = macroTargets.protein;
+          document.getElementById('targetCInput').value = macroTargets.carbs;
+          document.getElementById('targetFInput').value = macroTargets.fat;
+          openModal('targetsModal');
+        });
+
+        document.getElementById('targetsForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!isOwnerUnlocked) return;
+          macroTargets = {
+            calories: Number(document.getElementById('targetCalInput').value) || 2800,
+            rangeMin: Number(document.getElementById('targetMinInput').value) || 2600,
+            rangeMax: Number(document.getElementById('targetMaxInput').value) || 3000,
+            protein: Number(document.getElementById('targetPInput').value) || 200,
+            carbs: Number(document.getElementById('targetCInput').value) || 250,
+            fat: Number(document.getElementById('targetFInput').value) || 95
+          };
+          storageSet(STORAGE_KEYS.targets, macroTargets);
+          closeModal('targetsModal');
+          renderAll();
+          showToast('Daily macro targets updated.');
+        });
+
+        // UPC Barcode Lookup via Open Food Facts API
+        document.getElementById('upcForm').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const upc = document.getElementById('upcInput').value.replace(/\D/g, '');
+          const statusEl = document.getElementById('upcStatus');
+          const btn = document.getElementById('upcLookupBtn');
+          if (!upc || upc.length < 6) {
+            statusEl.textContent = 'Enter a valid numeric UPC/EAN barcode.';
+            statusEl.className = 'text-xs text-red-600';
+            statusEl.classList.remove('hidden');
+            return;
+          }
+          btn.disabled = true;
+          btn.textContent = 'Searching...';
+          statusEl.textContent = 'Looking up barcode ' + upc + ' on Open Food Facts...';
+          statusEl.className = 'text-xs text-slateBg';
+          statusEl.classList.remove('hidden');
+          try {
+            const resp = await fetch('https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(upc) + '.json');
+            if (!resp.ok) throw new Error('Network error');
+            const data = await resp.json();
+            if (!data || data.status !== 1 || !data.product) {
+              statusEl.textContent = 'No product found for barcode ' + upc + '. Enter macros manually.';
+              statusEl.className = 'text-xs text-terracottaDark';
+              return;
+            }
+            const prod = data.product;
+            const n = prod.nutriments || {};
+            const name = prod.product_name || ('Barcode ' + upc);
+            const cal = n['energy-kcal_serving'] != null ? Math.round(n['energy-kcal_serving']) : (n['energy-kcal_100g'] != null ? Math.round(n['energy-kcal_100g']) : 0);
+            const p = n.proteins_serving != null ? Number(n.proteins_serving.toFixed(1)) : (n.proteins_100g != null ? Number(n.proteins_100g.toFixed(1)) : 0);
+            const c = n.carbohydrates_serving != null ? Number(n.carbohydrates_serving.toFixed(1)) : (n.carbohydrates_100g != null ? Number(n.carbohydrates_100g.toFixed(1)) : 0);
+            const f = n.fat_serving != null ? Number(n.fat_serving.toFixed(1)) : (n.fat_100g != null ? Number(n.fat_100g.toFixed(1)) : 0);
+            const basis = n['energy-kcal_serving'] != null ? 'per serving' : 'per 100g';
+
+            document.getElementById('foodName').value = name;
+            document.getElementById('foodCal').value = cal;
+            document.getElementById('foodP').value = p;
+            document.getElementById('foodC').value = c;
+            document.getElementById('foodF').value = f;
+            document.getElementById('foodNotes').value = 'Open Food Facts UPC ' + upc + ' (' + basis + (prod.serving_size ? ', serving: ' + prod.serving_size : '') + ')';
+            statusEl.textContent = 'Loaded "' + name + '" (' + basis + '). Review before clicking Add.';
+            statusEl.className = 'text-xs text-sage font-medium';
+            showToast('Nutrition data loaded from barcode.');
+          } catch (err) {
+            statusEl.textContent = 'Could not reach Open Food Facts. Enter values manually.';
+            statusEl.className = 'text-xs text-red-600';
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Lookup UPC';
+          }
+        });
+
+        // Quick Add Food
+        document.getElementById('addFoodForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!isOwnerUnlocked) return;
+          const entry = {
+            id: 'log-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            meal: document.getElementById('foodMeal').value,
+            name: document.getElementById('foodName').value.trim(),
+            servings: Number(document.getElementById('foodServings').value) || 1,
+            cal: Number(document.getElementById('foodCal').value) || 0,
+            p: Number(document.getElementById('foodP').value) || 0,
+            c: Number(document.getElementById('foodC').value) || 0,
+            f: Number(document.getElementById('foodF').value) || 0,
+            notes: document.getElementById('foodNotes').value.trim()
+          };
+          if (!Array.isArray(foodLogs[currentDate])) {
+            foodLogs[currentDate] = [];
+          }
+          foodLogs[currentDate].push(entry);
+          storageSet(STORAGE_KEYS.logs, foodLogs);
+          this.reset();
+          document.getElementById('foodServings').value = '1';
+          document.getElementById('foodMeal').value = 'Snack';
+          document.getElementById('upcStatus').classList.add('hidden');
+          renderAll();
+          showToast('Added "' + entry.name + '" to ' + currentDate + '.');
+        });
+
+        // Delete Food Item (delegated)
+        document.getElementById('foodLogList').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-delete-food]');
+          if (!btn || !isOwnerUnlocked) return;
+          const id = btn.getAttribute('data-delete-food');
+          if (!Array.isArray(foodLogs[currentDate])) return;
+          foodLogs[currentDate] = foodLogs[currentDate].filter(function (item) {
+            return item.id !== id;
+          });
+          storageSet(STORAGE_KEYS.logs, foodLogs);
+          renderAll();
+          showToast('Food entry removed.');
+        });
+
+        // Reset to Default Sheet Data
+        document.getElementById('resetSheetDataBtn').addEventListener('click', function () {
+          if (!isOwnerUnlocked) return;
+          openModal('resetConfirmModal');
+        });
+        document.getElementById('confirmResetBtn').addEventListener('click', function () {
+          if (!isOwnerUnlocked) return;
+          foodLogs = cloneLogs(DEFAULT_LOGS);
+          macroTargets = Object.assign({}, DEFAULT_TARGETS);
+          storageSet(STORAGE_KEYS.logs, foodLogs);
+          storageSet(STORAGE_KEYS.targets, macroTargets);
+          closeModal('resetConfirmModal');
+          renderAll();
+          showToast('Reset to default Google Sheet data.');
+        });
+
+        // Workout filter buttons
+        document.querySelectorAll('.workout-filter-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const filter = btn.getAttribute('data-workout-filter');
+            document.querySelectorAll('.workout-filter-btn').forEach(function (b) {
+              const active = b === btn;
+              b.className = active
+                ? 'workout-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slateDeep text-cream'
+                : 'workout-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-creamMuted text-slateDeep';
+            });
+            document.querySelectorAll('.workout-section').forEach(function (sec) {
+              if (filter === 'all') {
+                sec.classList.remove('hidden');
+              } else {
+                sec.classList.toggle('hidden', sec.id !== 'workout-section-' + filter);
+              }
+            });
+          });
+        });
+
+        // Google Air modal
+        document.getElementById('openAirModalBtn').addEventListener('click', function () {
+          if (!isOwnerUnlocked) return;
+          document.getElementById('airStepsInput').value = airStats.steps != null ? airStats.steps : '';
+          document.getElementById('airHrInput').value = airStats.restingHr != null ? airStats.restingHr : '';
+          document.getElementById('airSleepInput').value = airStats.sleepHours != null ? airStats.sleepHours : '';
+          document.getElementById('airAzmInput').value = airStats.activeZoneMinutes != null ? airStats.activeZoneMinutes : '';
+          document.getElementById('airFloorsInput').value = airStats.floors != null ? airStats.floors : '';
+          document.getElementById('airNotesInput').value = airStats.notes || '';
+          openModal('airModal');
+        });
+
+        document.getElementById('airForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!isOwnerUnlocked) return;
+          const numOrNull = function (id) {
+            const raw = document.getElementById(id).value.trim();
+            return raw === '' ? null : Number(raw);
+          };
+          airStats = {
+            steps: numOrNull('airStepsInput'),
+            restingHr: numOrNull('airHrInput'),
+            sleepHours: numOrNull('airSleepInput'),
+            activeZoneMinutes: numOrNull('airAzmInput'),
+            floors: numOrNull('airFloorsInput'),
+            notes: document.getElementById('airNotesInput').value.trim(),
+            updatedAt: new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
+          };
+          storageSet(STORAGE_KEYS.air, airStats);
+          closeModal('airModal');
+          renderAll();
+          showToast('Google Air telemetry updated.');
+        });
+      }
+
+      // Initialize app
+      window.addEventListener('load', initGoogleAuth);
+      renderWorkouts();
+      bindEvents();
+      switchTab('home');
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
